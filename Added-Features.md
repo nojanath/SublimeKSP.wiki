@@ -1,13 +1,13 @@
-### New Preprocessor Functions
+## New Preprocessor Functions
 
 Added to the compiler are a set of new functions that making programming in Kontakt script nicer. These functions are used near the beginning of the compiling process, before the parser. 
 They work in a similar way to the C preprocessor. Syntax highlighting for these new commands has also been included. These new additions will not negatively effect any of your current programs.
 
-#### Comments
+### Comments
 * New single line comments. Use `//` to start a comment, unlike the default `{}` these comments always finish at
 the end of a line. `{}` comments still work as normal. Sublime hotkey <kbd>Ctrl</kbd><kbd>/</kbd> will now use `//`, and block comment hotkey <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>/</kbd> will use `{}`.
 
-#### Constants and Variables
+### Constants and Variables
 * New constant type called define, these are always global and can be declared anywhere, even outside of 
 callbacks. These are different from the original declare const, because they are substituted before macros and functions are built.
     ```
@@ -25,7 +25,7 @@ callbacks. These are different from the original declare const, because they are
 	declare modId := find_mod(0, "lfo")
 	```
 
-#### Arrays
+### Arrays
 * Declare (single dimension) arrays of UI controls. Use square brackets to state the num elements. Regular const cannot be
 used here, only the new define or a number. For ui_tables the first square bracket is for the number of
 elements in the array, the second for the number of columns. The UI ID of each can be accessed with (using 0 as an
@@ -65,7 +65,7 @@ They can only be used in the init callback and not in loops or 'if' statements.
 	list_add(controlIds, get_ui_id(slider1))
 	```
 
-#### UI Commands
+### UI Commands
 * New commands for setting UI control properties. These commands take an optional number of arguments so
 you do not bloat the compiled code necessarily. There is a command for each UI type, they have been 
 chosen to set the most commonly used properties of each type. There is also a command called 
@@ -96,7 +96,7 @@ arguments that each will take.
 	end for
     ```
 
-#### Macros
+### Macros
 * New command for iterating a macro in a similar way to a 'for' loop. This primarily useful in situations where
 Kontakt forces you to use a UI variable name instead of a UI ID number. First create a macro with 1 argument
 of integer type. Then use the iterate_macro() command somewhere in your code to execute the macro a given 
@@ -112,7 +112,7 @@ number of times. The number of times is set in the same way a 'for' loop works.
 	end on 
 	```
 
-#### Debugging
+### Debugging
 * New debugging functionality. Built into the compiler is a bit of script that is activated with the command `activate_logger(directory)` in the init callback of your main script (not an imported one).  The directory is the absolute file path of folder where you wish to log messages to, for example `activate_logger("C:/")`. When activated, you can use the function `print()` to print massages to a .nka file in this folder. If you remove the `activate_logger()` line, the program will also remove any `print()` lines. This means you can easily switch between debugging mode or not, and leave no footprint when it's inactive. The logger is an .nka file that can be read by a simple exe program (https://github.com/SamWindell/LogFileReader), 
 so you can read the log in real-time.  On OS X you can't tail the file but you can open it with any text editor to see the contents.
 	```
@@ -129,6 +129,6 @@ so you can read the log in real-time.  On OS X you can't tail the file but you c
 In the example about if you were to just comment out the activate_logger() line, the script would compile fine. The logger is not active, therefore the print functions will be automatically
 omitted, leaving zero bloat in the output code.
 
-#### Misc
+### Misc
 * Compiled code now contains a comment with the time and date it was compiled on.
 
