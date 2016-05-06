@@ -35,7 +35,7 @@ example) arrayName[0], or if you need the actual variable names it's arrayName0.
 	declare ui_table tables[40] [100] (2, 4, 100)
 	```
 
-* Multidimensional arrays. You can now create arrays with multiple dimensions. These can be either integers or strings. They will work with the pers keyword. Each array also has built-in constants
+* Multidimensional arrays. You can now create arrays with multiple dimensions. These can be either integers or strings. They will work with the pers keyword. Behind the scenes, these arrays work by declaring a regular single dimension array and a property with get/set functions. If you want to access the raw single dimension array, it is the same name as the multidimensional version except prefixed with an underscore: `_array[0]`. Each array also has built-in constants
 for the number of elements in each dimension. They follow this pattern: `<array-name>.SIZE_D1` or `<array-name>.SIZE_D2`, etc.
 	```
 	declare array[10, 30] // 2D array
@@ -46,9 +46,10 @@ for the number of elements in each dimension. They follow this pattern: `<array-
 	```
 
 * When you declare an array and initialise its elements on the same line, it is now optional to include
-the number of elements beforehand.
+the size beforehand. You can access a constant variable for the size later on in your script with arrayName.SIZE.
     ```
 	declare array[] := (79, 34, 22)
+	message(array.SIZE)
 	```
 
 * You can now declare and initialise a string array on the same line like you would an integer array.
@@ -70,7 +71,7 @@ They can only be used in the init callback and not in loops or 'if' statements.
 you do not bloat the compiled code necessarily. There is a command for each UI type, they have been 
 chosen to set the most commonly used properties of each type. There is also a command called 
 set_bounds(x, y, width, height) that works for any UI type. Below is a list of all the commands and the 
-arguments that each will take.
+arguments that each will take. The first argument is the control you wish to use, it can either be a UI variable or UI ID.
 	```
 	set_slider_properties(slider, default, picture, mouse_behaviour)
 	set_switch_properties(switch, text, picture, text_alignment, font_type, textpos_y)
@@ -81,7 +82,7 @@ arguments that each will take.
 	set_level_meter_properties(lev, bg_color, off_color, on_color, overload_color)
 	set_waveform_properties(waveform, bar_color, zero_line_color)
 	set_knob_properties(knob, text, default)
-	set_bounds(volumeSlider, x, y, width, height)
+	set_bounds(control, x, y, width, height)
 	```
 	
 	```
@@ -92,7 +93,7 @@ arguments that each will take.
 	declare pers ui_slider volumeSliders[4](0, 1000000)
 	for i := 0 to num_elements(volumeSliders) - 1
 		set_slider_properties(volumeSliders[i], 500000, "Knob")
-		set_bounds(10 + i * 50, 10) // We do not need to set a width and height, so they can just be left out. 
+		set_bounds(volumeSliders[i], 10 + i * 50, 10) // We do not need to set a width and height, so they can just be left out. 
 	end for
     ```
 
@@ -101,7 +102,7 @@ arguments that each will take.
 Kontakt forces you to use a UI variable name instead of a UI ID number. First create a macro with 1 argument
 of integer type. Then use the iterate_macro() command somewhere in your code to execute the macro a given 
 number of times. The number of times is set in the same way a 'for' loop works.
-    ```
+```
 	define NUM_MENUS := 5
 	on init
 		declare pers ui_menu menus[NUM_MENUS]
@@ -110,14 +111,20 @@ number of times. The number of times is set in the same way a 'for' loop works.
 		end macro
 		iterate_macro(addMenuItems) := 0 to NUM_MENUS - 1
 	end on 
-	```
+	macro macroCallbacks(#n#)
+		on ui_control(menus#n#)
+			message(menus#n#)
+		end on
+	end macro
+	iterate_macro(macroCallbacks) := 0 to NUM_MENUS - 1
+```
 
 ### Debugging
-* New debugging functionality. Built into the compiler is a bit of script that is activated with the command `activate_logger(directory)` in the init callback of your main script (not an imported one).  The directory is the absolute file path of folder where you wish to log messages to, for example `activate_logger("C:/")`. When activated, you can use the function `print()` to print massages to a .nka file in this folder. If you remove the `activate_logger()` line, the program will also remove any `print()` lines. This means you can easily switch between debugging mode or not, and leave no footprint when it's inactive. The logger is an .nka file that can be read by a simple exe program (https://github.com/SamWindell/LogFileReader), 
+* New debugging functionality. Built into the compiler is a bit of script that is activated with the command `activate_logger(directory)` in the init callback of your main script (not an imported one).  The directory is the absolute file path of file where you wish to log messages to, for example `activate_logger("C:/logFile.nka")`. When activated, you can use the function `print()` to print massages to the .nka file. If you remove the `activate_logger()` line, the program will also remove any `print()` lines. This means you can easily switch between debugging mode or not, and leave no footprint when it's inactive. The logger is an .nka file that can be read by a simple exe program (https://github.com/SamWindell/LogFileReader), 
 so you can read the log in real-time.  On OS X you can't tail the file but you can open it with any text editor to see the contents.
 	```
 	on init
-		activate_logger("C:/Users/Sam/Desktop/")
+		activate_logger("C:/Users/Sam/Desktop/Log File.nka")
 		print("Logger has begun!")
 		declare ui_switch mySwitch
 	end on
@@ -131,4 +138,3 @@ omitted, leaving zero bloat in the output code.
 
 ### Misc
 * Compiled code now contains a comment with the time and date it was compiled on.
-
