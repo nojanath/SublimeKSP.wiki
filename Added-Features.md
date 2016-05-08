@@ -9,10 +9,10 @@ the end of a line. `{}` comments still work as normal. Sublime hotkey <kbd>Ctrl<
 
 ### Constants and Variables
 * New constant type called define, these are always global and can be declared anywhere, even outside of 
-callbacks. These are different from the original declare const, because they are substituted before macros and functions are built.
+callbacks. These are different from the original declare const, because they are substituted before macros and functions are built. Constant strings can also be defined, though they are not fully supported at the moment, so be careful.
     ```
 	define NUM_CONTROLS := 90
-	define CONST_TEXT := "String"
+	define SOMETHING := 90 * (20 mod 2)
     ```
     
 * Use pers keyword to make a variable persistent, this would be the same as writing make_persistent(variable) in the next line:
