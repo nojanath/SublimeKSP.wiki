@@ -14,6 +14,30 @@ callbacks. These are different from the original declare const, because they are
 	define NUM_CONTROLS := 90
 	define SOMETHING := 90 * (20 mod 2)
     ```
+
+* New constant integer blocks. You can create a set of constant integers in a block. The value of the constants can optionally be automatic, by default the first is 0 and each one after is the previous + 1. There is also an integer array generated, though as usual if you do not use it, the compiler will omit it when 'Optimise compiled code' is on.
+    ```
+    const colours
+        WHITE := 9FFFFFFh
+        BLACK := 9000000h
+        RED   := 9FF0000h
+        GREEN := 900FF00h
+        BLUE  := 90000FFh
+    end const
+    message(colours.SIZE)
+    message(colours.BLACK)
+    message(colours[0])
+
+    const types
+        SEQUENCER // Auto generated to equal 0
+        LFO       // Auto generated to equal 1
+        GRID      // Auto generated to equal 2
+    end const
+    declare read ui_slider slider(0, types.SIZE - 1)
+    if slider = types.SEQUENCER
+        message(slider)
+    end if
+    ```
     
 * Use pers keyword to make a variable persistent, this would be the same as writing make_persistent(variable) in the next line:
     ```
@@ -21,6 +45,12 @@ callbacks. These are different from the original declare const, because they are
 	declare pers array[10]
 	declare pers ui_switch mySwitch
 	```
+
+* New shorthand for read_persistent_var(). For any variable you can use the keyword 'read' to both make the variable persistent and also read its persistent value. The 'pers' keyword only makes it persistent.
+    ```
+    declare read variable
+    declare read ui_slider sliders[20] (0, 100)
+    ```
 
 * You can now always assign a value to a variable on the same line you declare it:
     ```
@@ -68,6 +98,26 @@ They can only be used in the init callback and not in loops or 'if' statements.
 	list_add(controlIds, get_ui_id(slider0))
 	list_add(controlIds, get_ui_id(slider1))
 	```
+
+* New list blocks. Instead of using a whole load of list_add() commands, you can declare a list and assign it a set of values in a code block. list_add() still works as normal. There is also a constant variable for the list size generated.
+    ```
+    list !menuItemText
+        "Oscillator"
+        "Filter"  
+        "LFO"
+    end list
+    message(menuItemText[0])
+    message(menuItemText.SIZE)
+
+    list myList
+        99
+        24
+        get_ui_id(volSlider)
+        get_ui_id(tuneSlider)
+        get_ui_id(panSlider)
+    end list
+    ```
+
 
 ### UI Commands
 * New commands for setting UI control properties. These commands take an optional number of arguments so
@@ -121,6 +171,14 @@ number of times. The number of times is set in the same way a 'for' loop works.
 	end macro
 	iterate_macro(macroCallbacks) := 0 to NUM_MENUS - 1
 ```
+
+* New iterate_macro functionality. There is a short way of iterating a one line macro. Simply put the line you wish to repeat in the brackets of the iterate_macro() command, and use the token #n# to show the places that you want numbers to be substituted. At least 1 #n# token must be found to use this functionality.
+
+    ```
+    define NUM_MENUS := 20
+    declare ui_menu menus[NUM_MENUS]
+    iterate_macro(add_menu_item(menus#n#, "Item", 0)) := 0 to NUM_MENUS - 1
+    ```
 
 ### Debugging
 * New debugging functionality. Built into the compiler is a bit of script that is activated with the command `activate_logger(directory)` in the init callback of your main script (not an imported one).  The directory is the absolute file path of file where you wish to log messages to, for example `activate_logger("C:/logFile.nka")`. When activated, you can use the function `print()` to print massages to the .nka file. If you remove the `activate_logger()` line, the program will also remove any `print()` lines. This means you can easily switch between debugging mode or not, and leave no footprint when it's inactive. Behind the scenes, the compiler makes use of the persistence_changed callback. Therefore you can only use this command in Kontakt v5.5 or above. The logger is an .nka file that can be read by a simple exe program (https://github.com/SamWindell/LogFileReader), 
