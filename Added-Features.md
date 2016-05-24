@@ -15,6 +15,8 @@ callbacks. These are different from the original declare const, because they are
 	define SOMETHING := 90 * (20 mod 2)
     ```
 
+* New define functionality. You can use define as a literal text substitution macro. To do this, sandwich the value with # symbols. The text inside the # is replaced at the location you use the define, so be careful with this.
+
 * New constant integer blocks. You can create a set of constant integers in a block. The value of the constants can optionally be automatic, by default the first is 0 and each one after is the previous + 1. There is also an integer array generated, though as usual if you do not use it, the compiler will omit it when 'Optimise compiled code' is on.
     ```
     const colours
