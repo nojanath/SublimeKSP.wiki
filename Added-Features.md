@@ -1,7 +1,7 @@
 ## New Preprocessor Functions
 
 Added to the compiler are a set of new functions that making programming in Kontakt script nicer. These functions are used near the beginning of the compiling process, before the parser. 
-They work in a similar way to the C preprocessor. Syntax highlighting for these new commands has also been included. These new additions will not negatively effect any of your current programs.
+They work in a similar way to the C preprocessor. Syntax highlighting for these new commands has also been included. These new additions will not negatively effect any of your current programs. It is highly recommended that the option in the tools menu for 'Optimize compliled code' is turned on!
 
 ### Comments
 * New single line comments. Use `//` to start a comment, unlike the default `{}` these comments always finish at
@@ -9,13 +9,13 @@ the end of a line. `{}` comments still work as normal. Sublime hotkey <kbd>Ctrl<
 
 ### Constants and Variables
 * New constant type called define, these are always global and can be declared anywhere, even outside of 
-callbacks. These are different from the original declare const, because they are substituted before macros and functions are built. Constant strings can also be defined, though they are not fully supported at the moment, so be careful.
+callbacks. These are different from the original declare const, because they are substituted before macros and functions are built. The normal declare const should be used in most circumstances, however the define constant is required when you are using UI arrays or iterate_macro(). Constant strings can also be defined, though they are not fully supported at the moment, so be careful.
     ```
 	define NUM_CONTROLS := 90
 	define SOMETHING := 90 * (20 mod 2)
     ```
 
-* New define functionality. You can use define as a literal text substitution macro. To do this, sandwich the value with # symbols. The text inside the # is replaced at the location you use the define, so be careful with this.
+* New define functionality. You can use define as a literal text substitution macro. To do this, sandwich the value with # symbols. Anything inside the # is replaced at the location you use the define, so be careful with this.
 
 * New constant integer blocks. You can create a set of constant integers in a block. The value of the constants can optionally be automatic, by default the first is 0 and each one after is the previous + 1. There is also an integer array generated, though as usual if you do not use it, the compiler will omit it when 'Optimise compiled code' is on.
     ```
