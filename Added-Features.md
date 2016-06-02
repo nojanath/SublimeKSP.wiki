@@ -60,8 +60,8 @@ callbacks. These are different from the original declare const, because they are
 	```
 
 ### Arrays
-* Declare (single dimension) arrays of UI controls. Use square brackets to state the num elements. Regular const cannot be
-used here, only the new define or a number. For ui_tables the first square bracket is for the number of
+* Declare arrays of UI controls. Use square brackets to state the number of elements. Regular const cannot be
+used here, only the new define constant or a literal. For ui_tables the first square bracket is for the number of
 elements in the array, the second for the number of columns. The UI ID of each can be accessed with (using 0 as an
 example) arrayName[0], or if you need the actual variable names it's arrayName0.
     ```
@@ -79,6 +79,41 @@ for the number of elements in each dimension. They follow this pattern: `<array-
 	message(array.SIZE_D1)
 	declare !text[5, 5, 5] // 3D array
 	```
+
+* Create multidimensional UI arrays. This works in the same way that normal multidimensional arrays work. If you want to access the single dimension version you prefix the name with an underscore. The multidimensional array and the raw single dimensional array contain the UI IDs of the controls, to access the actual UI variables, the names also have the underscore and a number at the end (in a single dimension fashion). You must use 'define' constants or literals for the array dimensions. There is no automatically generated .SIZE_D1 constants like in the regular multidimensional arrays.
+    ```
+    on init
+        define NUM_LAYERS := 4
+        define NUM_CONTROLS := 4
+
+        // Create all of the UI in one command. The total number of controls created 
+        // is simply equal to NUM_LAYERS * NUM_CONTROLS.
+        declare pers ui_slider sliders[NUM_LAYERS, NUM_CONTROLS] (0, 100)
+
+        declare i
+        declare j
+        for i := 0 to NUM_LAYERS - 1
+            for j := 0 to NUM_CONTROLS - 1
+                set_bounds(sliders[i, j], 10 + 40 * i, 10)
+            end for
+        end for
+    end on
+
+    function hideAllSliders()
+        // Here is an example of how you might want to use the single dimension version
+        // to effect all the sliders at once.
+        for i := 0 to num_elements(_sliders)
+            _sliders[i] -> hide := HIDE_WHOLE_CONTROL
+        end for
+    end function
+
+    macro sliderCallbacks(#n#)
+        on ui_control(_sliders#n#) // The single dimension version has an underscore.
+            message(_sliders#n#)
+        end on
+    end macro
+    iterate_macro(sliderCallbacks) := 0 to NUM_LAYERS * NUM_CONTROLS - 1 
+    ```
 
 * When you declare an array and initialise its elements on the same line, it is now optional to include
 the size beforehand. You can access a constant variable for the size later on in your script with arrayName.SIZE.
@@ -157,22 +192,22 @@ arguments that each will take. The first argument is the control you wish to use
 Kontakt forces you to use a UI variable name instead of a UI ID number. First create a macro with 1 argument
 of integer type. Then use the iterate_macro() command somewhere in your code to execute the macro a given 
 number of times. The number of times is set in the same way a 'for' loop works.
-```
-	define NUM_MENUS := 5
-	on init
-		declare pers ui_menu menus[NUM_MENUS]
-		macro addMenuItems(#n#)
-			add_menu_item(menus#n#, "Item1", 0)
-		end macro
-		iterate_macro(addMenuItems) := 0 to NUM_MENUS - 1
-	end on 
-	macro macroCallbacks(#n#)
-		on ui_control(menus#n#)
-			message(menus#n#)
-		end on
-	end macro
-	iterate_macro(macroCallbacks) := 0 to NUM_MENUS - 1
-```
+    ```
+    define NUM_MENUS := 5
+    on init
+    	declare pers ui_menu menus[NUM_MENUS]
+    	macro addMenuItems(#n#)
+    		add_menu_item(menus#n#, "Item1", 0)
+    	end macro
+    	iterate_macro(addMenuItems) := 0 to NUM_MENUS - 1
+    end on 
+    macro macroCallbacks(#n#)
+    	on ui_control(menus#n#)
+    		message(menus#n#)
+    	end on
+    end macro
+    iterate_macro(macroCallbacks) := 0 to NUM_MENUS - 1
+    ```
 
 * New iterate_macro functionality. There is a short way of iterating a one line macro. Simply put the line you wish to repeat in the brackets of the iterate_macro() command, and use the token #n# to show the places that you want numbers to be substituted. At least 1 #n# token must be found to use this functionality.
 
@@ -180,6 +215,23 @@ number of times. The number of times is set in the same way a 'for' loop works.
     define NUM_MENUS := 20
     declare ui_menu menus[NUM_MENUS]
     iterate_macro(add_menu_item(menus#n#, "Item", 0)) := 0 to NUM_MENUS - 1
+    ```
+
+* You can now define a set of literals strings to use in a new function called literate_macro(). These literal strings are used by the function to call a macro multiple times, each time using a different string as the argument. In similar fashion to the iterate_macro() function, you first need to create a macro with 1 argument, but this time the argument is any text replacement. Check if you can achieve what you want by using UI arrays before trying this method.
+    ```
+    on init
+        define literals sliderNames := (volume, pan, tune)
+        macro createSlider(#name#)
+            declare ui_slider #name#_slider (0, 100)
+        end macro
+        literate_macro(createSlider) on sliderNames
+    end on
+    macro sliderCallbacks(#name#)
+        on ui_control(#name#_slider)
+            message(#name#_slider)
+        end on
+    end macro
+    literate_macro(sliderCallbacks) on sliderNames
     ```
 
 ### Debugging
