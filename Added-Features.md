@@ -1,7 +1,23 @@
 ## New Preprocessor Functions
 
+####Intro
 Added to the compiler are a set of new functions that making programming in Kontakt script nicer. These functions are used near the beginning of the compiling process, before the parser. 
 They work in a similar way to the C preprocessor. Syntax highlighting for these new commands has also been included. These new additions will not negatively effect any of your current programs. It is highly recommended that the option in the tools menu for 'Optimize compliled code' is turned on!
+
+####The Order of the Preprocessor
+This list isn't completely comprehensive, but it should give a good overview of the order in which the preprocessor performs it's functions. It is perhaps useful to have this knowledge so macros can be better utilised.
+
+- Firstly, code is imported from other files where the import command is used.
+- All comments are removed.
+- Lines with continuation ellipsis `...` are joined together.
+- Code with `USE_CODE_IF/IF_NOT` is appropriately removed.
+- define constants are substituted into literals.
+- iterate_macro and literate_macro are executed, leaving a list a macros for further down the line.
+- Regular macros are substituted (the macro body is dumped wherever the macro is called).
+- All other preprocessor functions (UI arrays, lists, open size arrays, const blocks, concat, etc).
+- ... 
+- Regular declare const variables are substituted into literals (if optimise is on).
+
 
 ### Comments
 * New single line comments. Use `//` to start a comment, unlike the default `{}` these comments always finish at
