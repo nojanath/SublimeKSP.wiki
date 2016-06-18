@@ -127,6 +127,29 @@ the size beforehand. You can access a constant variable for the size later on in
 	declare !textArray[] := ("string1", "string2")
 	```
 
+- New function for concatenating any number of (single dimension) arrays into one. When used in a declare statement, you can declare an array with an open size `[]` and then assign it a value using the concat function. The array size will be auto calculated to equal the sum of the array sizes of the concatenated arrays. The concat function can also be in your normal code, just make sure the array is large enough otherwise you will get an error in Kontakt. The concat function can take one or more parameters, the order in which you list them is the order in which the array will contain the values. If you just have 1 parameter in the concat function it essentially makes one array equal to the other.
+
+	```
+	on init
+		declare data1[] := (20, 30, 40, 60)
+		declare data2[] := (40, 70, 50, 90)
+		declare myArray[] := concat(data1, data2)
+
+		declare pers ui_slider volumeSliders [2] (0, 100)
+		declare pers ui_slider tuneSliders   [2] (0, 100)
+		declare allSliderIDs[] := concat(volumeSliders, tuneSliders)
+
+		declare const NUM_TABLE_COLUMNS := 100
+		declare ui_table myTable[NUM_TABLE_COLUMNS] (2, 2, 1000)
+		declare tableData[NUM_TABLE_COLUMNS]
+	end on
+
+	on ui_control(myTable)
+		tableData := concat(myTable)
+	end on
+	```
+
+
 * New array type called a list. Lists are a simple construct that allow you to append values to the end
 without having to specify the element index. Once declared, use the list_add() command to add values.
 They can only be used in the init callback and not in loops or 'if' statements.
@@ -136,7 +159,7 @@ They can only be used in the init callback and not in loops or 'if' statements.
 	list_add(controlIds, get_ui_id(slider1))
 	```
 
-* New list blocks. Instead of using a whole load of list_add() commands, you can declare a list and assign it a set of values in a code block. list_add() still works as normal. There is also a constant variable for the list size generated.
+* New list blocks. Instead of using a whole load of list_add() commands, you can declare a list and assign it a set of values in a code block. list_add() still works as normal. There is also a constant variable for the list size generated. You cannot use the pers or read keywords for the list block.
     ```
     list !menuItemText
         "Oscillator"
@@ -154,6 +177,59 @@ They can only be used in the init callback and not in loops or 'if' statements.
         get_ui_id(panSlider)
     end list
     ```
+
+- Create a list of lists or sometimes called jagged arrays. This is a 2 dimensional version of the list array type, in which you can add single dimension arrays (or regular variables) to the list as elements. The syntax is similar to regular lists, except you are required to leave open brackets with a comma in them `[,]`. You can then access the data in the regular 2D array fashion `arrayName[0, 2]`. And also like the regular type of multidimensional arrays, if you need to access the raw single dimension version you can prefix the name with an underscore. Because the size of each element can be different, it is important to be careful that you are accessing the correct elements. The size of each element is stored in a special array called `arrayName.sizes`. So for example to get the size of the first element it would be `arrayName.sizes[0]`. The number of elements can be retrieved with the constant `arrayName.SIZE`, not this is different from `num_elements(arrayName)`. Lists of lists also can be written in a list block, to denote that is a list of lists the open brackets with a comma is required. If the data can initialised on a declare array line (literals or constants), you can also just list raw data separated by commas in the list block.
+	```
+	on init
+		declare filterParams [] := (ENGINE_PAR_CUTOFF, ENGINE_PAR_RESONANCE)
+		declare reverbParams [] := (ENGINE_PAR_RV_SIZE, ENGINE_PAR_RV_DAMPING, ENGINE_PAR_RV_COLOUR)
+		declare delayParams  [] := (ENGINE_PAR_DL_DAMPING, ENGINE_PAR_DL_TIME, ENGINE_PAR_DL_PAN, ENGINE_PAR_DL_FEEDBACK)
+		declare wetParam := ENGINE_PAR_SEND_EFFECT_OUTPUT_GAIN
+
+		declare list engineParams[,]
+		list_add(engineParams, filterParams)
+		list_add(engineParams, reverbParams)
+		list_add(engineParams, delayParams)
+		list_add(engineParams, wetParam)
+		message(engineParams.SIZE)
+		message(engineParams[1, 1]) // Equal to ENGINE_PAR_RV_DAMPING.
+
+		activate_logger("C:/LogFile.nka")
+		PrintAllEngineParams()
+	end on
+
+	function PrintAllEngineParams()
+		declare i
+		declare j
+		for i := 0 to engineParams.SIZE - 1
+			for j := 0 to engineParams.sizes[i] - 1
+				print(engineParams[i, j])
+			end for
+		end for
+	end function
+
+	{
+	The data in the above section could be shortened by using list blocks.
+
+		// Alternatively the above section could be written like this:	
+		list engineParams2[,]
+			filterParams
+			reverbParams
+			delayParams
+			wetParam
+		end list
+
+		// Or even shorter, the values can be comma separated on new lines.
+		list engineParams3[,]
+			ENGINE_PAR_CUTOFF, ENGINE_PAR_RESONANCE
+			ENGINE_PAR_RV_SIZE, ENGINE_PAR_RV_DAMPING, ENGINE_PAR_RV_COLOUR
+			ENGINE_PAR_DL_DAMPING, ENGINE_PAR_DL_TIME, ENGINE_PAR_DL_PAN, ENGINE_PAR_DL_FEEDBACK
+			ENGINE_PAR_SEND_EFFECT_OUTPUT_GAIN
+		end list
+	}
+
+	```
+
 
 
 ### UI Commands
@@ -234,6 +310,24 @@ number of times. The number of times is set in the same way a 'for' loop works.
     literate_macro(sliderCallbacks) on sliderNames
     ```
 
+- Built-in text replacement macro for incrementing a number over lines of code. Each new line the macro will be a incremented by an amount specified. The syntax to start the incrementer is `START_INC(text, startNum, stepNum)`. You can then end the incrementer with END_INC. The incrementer is substituted after the normal macros are made. This is quite a quick and dirty function, but it is sometimes useful.
+	```
+	on init
+		START_INC(N, 0, 1)
+		message(N)     // message(0)
+		message(N & N) // message(1 & 1)
+		END_INC
+		f()
+	end on
+
+	function f()
+		START_INC(N, -2, -1)
+		message(N) // message(-2)
+		message(N) // message(-3)
+		END_INC
+	end function
+	```
+
 ### Debugging
 * New debugging functionality. Built into the compiler is a bit of script that is activated with the command `activate_logger(directory)` in the init callback of your main script (not an imported one).  The directory is the absolute file path of file where you wish to log messages to, for example `activate_logger("C:/logFile.nka")`. When activated, you can use the function `print()` to print massages to the .nka file. If you remove the `activate_logger()` line, the program will also remove any `print()` lines. This means you can easily switch between debugging mode or not, and leave no footprint when it's inactive. Behind the scenes, the compiler makes use of the persistence_changed callback. Therefore you can only use this command in Kontakt v5.5 or above. The logger is an .nka file that can be read by a simple exe program (https://github.com/SamWindell/LogFileReader), 
 so you can read the log in real-time.  On OS X you can't tail the file but you can open it with any text editor to see the contents.
@@ -253,3 +347,4 @@ omitted, leaving zero bloat in the output code. Have a look at the file logger.p
 
 ### Misc
 * Compiled code now contains a comment with the time and date it was compiled on.
+
