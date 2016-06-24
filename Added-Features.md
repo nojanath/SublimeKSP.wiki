@@ -1,8 +1,6 @@
-## New Preprocessor Functions
+## New Extended Syntax
 
-####Intro
-Added to the compiler are a set of new functions that making programming in Kontakt script nicer. These functions are used near the beginning of the compiling process, before the parser. 
-They work in a similar way to the C preprocessor. Syntax highlighting for these new commands has also been included. These new additions will not negatively effect any of your current programs. It is highly recommended that the option in the tools menu for 'Optimize compliled code' is turned on!
+Added to the compiler are a set of new functions that making programming in Kontakt script nicer. These functions are part of the preprocessor, which occurs near the beginning of the compiling process. Syntax highlighting for these new commands has been included. These new additions will not negatively effect any of your current programs. It is highly recommended that the option in the tools menu for 'Optimize compliled code' is turned on!
 
 ####The Order of the Preprocessor
 This list isn't completely comprehensive, but it should give a good overview of the order in which the preprocessor performs it's functions. It is perhaps useful to have this knowledge so macros can be better utilised.
@@ -143,7 +141,7 @@ the size beforehand. You can access a constant variable for the size later on in
 	declare !textArray[] := ("string1", "string2")
 	```
 
-- New function for concatenating any number of (single dimension) arrays into one. When used in a declare statement, you can declare an array with an open size `[]` and then assign it a value using the concat function. The array size will be auto calculated to equal the sum of the array sizes of the concatenated arrays. The concat function can also be in your normal code, just make sure the array is large enough otherwise you will get an error in Kontakt. The concat function can take one or more parameters, the order in which you list them is the order in which the array will contain the values. If you just have 1 parameter in the concat function it essentially makes one array equal to the other.
+- New function for concatenating any number of (single dimension) arrays into one. When used in a declare statement, you can declare an array with an open size `[]` and then assign it a value using the concat function. The array size will be auto calculated to equal the sum of the array sizes of the concatenated arrays. The concat function can also anywhere else in your code, just make sure the array is large enough otherwise you will get an error in Kontakt. The concat function can take one or more parameters, the order in which you list them is the order in which the array will contain the values. If you just have 1 parameter in the concat function it essentially makes one array equal to the other.
 
 	```
 	on init
@@ -326,7 +324,7 @@ number of times. The number of times is set in the same way a 'for' loop works.
     literate_macro(sliderCallbacks) on sliderNames
     ```
 
-- Built-in text replacement macro for incrementing a number over lines of code. Each new line the macro will be a incremented by an amount specified. The syntax to start the incrementer is `START_INC(text, startNum, stepNum)`. You can then end the incrementer with END_INC. The incrementer is substituted after the normal macros are made. This is quite a quick and dirty function, but it is sometimes useful.
+- Built-in text replacement macro for incrementing a number over lines of code. Each new line the macro will be a incremented by an amount specified. The syntax to start the incrementer is `START_INC(text, startNum, stepNum)`. You can then end the incrementer with END_INC. The incrementer is substituted after the normal macros are made, this makes it slightly more powerful than just a list of numbers in the source.
 	```
 	on init
 		START_INC(N, 0, 1)
@@ -334,6 +332,12 @@ number of times. The number of times is set in the same way a 'for' loop works.
 		message(N & N) // message(1 & 1)
 		END_INC
 		f()
+		declare list !menuItems[]
+		START_INC(N, 0, 1)
+		CreateMenuItem(LFO, "LFO")
+		CreateMenuItem(ENV, "Envelope")
+		CreateMenuItem(CC , "CC Num")
+		END_INC
 	end on
 
 	function f()
@@ -342,6 +346,11 @@ number of times. The number of times is set in the same way a 'for' loop works.
 		message(N) // message(-3)
 		END_INC
 	end function
+	macro CreateMenuItem(ID, text)
+		declare const ID := N
+		list_add(menuItems, text)
+	end macro
+
 	```
 
 ### Debugging
