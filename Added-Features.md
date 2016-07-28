@@ -117,10 +117,10 @@ end on
 
 // Because ui_control callback does not accept UI IDs, we must access the raw version of the switch by using the underscore.
 // Note the position of the underscore - at the front of the whole name, not just the switch section.
-on ui_control(_singleArray.switch0)
+on ui_control(singleArray.switch0)
     message("switch")
 end on
-````
+```
 
 Limitations:
 - You cannot initialise a struct member with a function, for example the following is not allowed: 
