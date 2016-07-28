@@ -1,375 +1,429 @@
+
 ## New Extended Syntax
 
-Added to the compiler are a set of new functions that making programming in Kontakt script nicer. These functions are part of the preprocessor, which occurs near the beginning of the compiling process. Syntax highlighting for these new commands has been included. These new additions will not negatively effect any of your current programs. It is highly recommended that the option in the tools menu for 'Optimize compliled code' is turned on!
+Added to the compiler are a set of new functions that making programming in Kontakt script nicer. These functions are part of the preprocessor, which occurs near the beginning of the compiling process. Syntax highlighting for these new commands has been included. These new additions will not negatively effect any of your current programs. It is highly recommended that the option in the tools menu for 'Optimize compliled code' is turned on! It is also recommended that you only use the variable prefixes `!%$@` when you have to.
 
-####The Order of the Preprocessor
+### The Order of the Preprocessor
 This list isn't completely comprehensive, but it should give a good overview of the order in which the preprocessor performs it's functions. It is perhaps useful to have this knowledge so macros can be better utilised.
 
 - Firstly, code is imported from other files where the import command is used.
 - All comments are removed.
 - Lines with continuation ellipsis `...` are joined together.
 - Code with `USE_CODE_IF/IF_NOT` is appropriately removed.
-- define constants are substituted into literals.
+- define macros are solved.
 - iterate_macro and literate_macro are executed, leaving a list a macros for further down the line.
-- Regular macros are substituted (the macro body is dumped wherever the macro is called).
+- Regular macros are substituted (the macro body is placed wherever the macro is called).
 - All other preprocessor functions (UI arrays, lists, open size arrays, const blocks, concat, etc).
 - ... 
 - Regular declare const variables are substituted into literals (if optimise is on).
 
 
+## Handy Syntax Improvements
+
 ### Comments
-* New single line comments. Use `//` to start a comment, unlike the default `{}` these comments always finish at
+New single line comments. Use `//` to start a comment, unlike the default `{}` these comments always finish at
 the end of a line. `{}` comments still work as normal. Sublime hotkey <kbd>Ctrl</kbd><kbd>/</kbd> will now use `//`, and block comment hotkey <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>/</kbd> will use `{}`.
 
-### Constants and Variables
-* New constant type called define, these are always global and can be declared anywhere, even outside of 
-callbacks. These are different from the original declare const, because they are substituted before macros and functions are built. The normal declare const should be used in most circumstances, however the define constant is required when you are using UI arrays or iterate_macro(). Constant strings can also be defined, though they are not fully supported at the moment, so be careful.
-    ```
-	define NUM_CONTROLS := 90
-	define SOMETHING := 90 * (20 mod 2)
-    ```
-
-* New define functionality. You can use define as a literal text substitution macro. To do this, sandwich the value with # symbols. Anything inside the # is replaced at the location you use the define, so be careful with this.
-
-* New constant integer blocks. You can create a set of constant integers in a block. The value of the constants can optionally be automatic, by default the first is 0 and each one after is the previous + 1. There is also an integer array generated, though as usual if you do not use it, the compiler will omit it when 'Optimise compiled code' is on.
-    ```
-    const colours
-        WHITE := 9FFFFFFh
-        BLACK := 9000000h
-        RED   := 9FF0000h
-        GREEN := 900FF00h
-        BLUE  := 90000FFh
-    end const
-    message(colours.SIZE)
-    message(colours.BLACK)
-    message(colours[0])
-
-    const types
-        SEQUENCER // Auto generated to equal 0
-        LFO       // Auto generated to equal 1
-        GRID      // Auto generated to equal 2
-    end const
-    declare read ui_slider slider(0, types.SIZE - 1)
-    if slider = types.SEQUENCER
-        message(slider)
-    end if
-    ```
-    
-* Use pers keyword to make a variable persistent, this would be the same as writing make_persistent(variable) in the next line:
-    ```
-	declare pers variable
-	declare pers array[10]
-	declare pers ui_switch mySwitch
-	```
-
-* New shorthand for read_persistent_var(). For any variable you can use the keyword 'read' to both make the variable persistent and also read its persistent value. The 'pers' keyword only makes it persistent.
-    ```
-    declare read variable
-    declare read ui_slider sliders[20] (0, 100)
-    ```
-
-* You can now always assign a value to a variable on the same line you declare it:
-    ```
-	declare modId := find_mod(0, "lfo")
-	```
-
-### Arrays
-* Declare arrays of UI controls. Use square brackets to state the number of elements. Regular const cannot be
-used here, only the new define constant or a literal. For ui_tables the first square bracket is for the number of
-elements in the array, the second for the number of columns. The UI ID of each can be accessed with (using 0 as an
-example) arrayName[0], or if you need the actual variable names it's arrayName0.
-    ```
-	define NUM_CONTROLS := 40
-	declare pers ui_slider volumeSliders[NUM_CONTROLS] (0, 100)
-	declare ui_table tables[40] [100](2, 4, 100)
-	```
-
-* Multidimensional arrays. You can now create arrays with multiple dimensions. These can be either integers or strings. They will work with the pers keyword. Behind the scenes, these arrays work by declaring a regular single dimension array and a property with get/set functions. If you want to access the raw single dimension array, it is the same name as the multidimensional version except prefixed with an underscore: `_array[0]`. Each array also has built-in constants
-for the number of elements in each dimension. They follow this pattern: `<array-name>.SIZE_D1` or `<array-name>.SIZE_D2`, etc.
-	```
-	declare array[10, 30] // 2D array
-	array[5, 6] := 100
-	message(array[5, 6])
-	message(array.SIZE_D1)
-	declare !text[5, 5, 5] // 3D array
-	```
-
-* Create multidimensional UI arrays. This works in the same way that normal multidimensional arrays work. If you want to access the single dimension version you prefix the name with an underscore. The multidimensional array and the raw single dimensional array contain the UI IDs of the controls, to access the actual UI variables, the names also have the underscore and a number at the end (in a single dimension fashion). You must use 'define' constants or literals for the array dimensions. There is no automatically generated .SIZE_D1 constants like in the regular multidimensional arrays.
-    ```
-    on init
-        define NUM_LAYERS := 4
-        define NUM_CONTROLS := 4
-
-        // Create all of the UI in one command. The total number of controls created 
-        // is simply equal to NUM_LAYERS * NUM_CONTROLS.
-        declare pers ui_slider sliders[NUM_LAYERS, NUM_CONTROLS] (0, 100)
-
-        declare i
-        declare j
-        for i := 0 to NUM_LAYERS - 1
-            for j := 0 to NUM_CONTROLS - 1
-                set_bounds(sliders[i, j], 10 + 40 * i, 10)
-            end for
-        end for
-    end on
-
-    function hideAllSliders()
-        // Here is an example of how you might want to use the single dimension version
-        // to effect all the sliders at once.
-        for i := 0 to num_elements(_sliders)
-            _sliders[i] -> hide := HIDE_WHOLE_CONTROL
-        end for
-    end function
-
-    macro sliderCallbacks(#n#)
-        on ui_control(_sliders#n#) // The single dimension version has an underscore.
-            message(_sliders#n#)
-        end on
-    end macro
-    iterate_macro(sliderCallbacks) := 0 to NUM_LAYERS * NUM_CONTROLS - 1 
-    ```
-
-* When you declare an array and initialise its elements on the same line, it is now optional to include
+### Less constrained variable initialisation 
+You can now always assign a value to a variable on the same line you declare it, where before you could only do this with constants.
+```
+declare modID := find_mod(0, "lfo")
+declare @string := "text"
+```
+### String array improvements
+You can now declare and initialise a string array on the same line like you would an integer array. If you just set it with 1 string all the elements will be initialised.
+```
+declare !textArray[2] := ("string1", "string2") 
+declare !textArray2[15] := ("initial text") // All 15 elements will be "initial text"
+```
+### Automatic array size
+When you declare an array and initialise its elements on the same line, it is now optional to include
 the size beforehand. You can access a constant variable for the size later on in your script with arrayName.SIZE.
-    ```
-	declare array[] := (79, 34, 22)
-	message(array.SIZE)
-	```
-
-* You can now declare and initialise a string array on the same line like you would an integer array.
-    ```
-	declare !textArray[] := ("string1", "string2")
-	```
-
-- New function for concatenating any number of (single dimension) arrays into one. When used in a declare statement, you can declare an array with an open size `[]` and then assign it a value using the concat function. The array size will be auto calculated to equal the sum of the array sizes of the concatenated arrays. The concat function can also anywhere else in your code, just make sure the array is large enough otherwise you will get an error in Kontakt. The concat function can take one or more parameters, the order in which you list them is the order in which the array will contain the values. If you just have 1 parameter in the concat function it essentially makes one array equal to the other.
-
-	```
-	on init
-		declare data1[] := (20, 30, 40, 60)
-		declare data2[] := (40, 70, 50, 90)
-		declare myArray[] := concat(data1, data2)
-
-		declare pers ui_slider volumeSliders [2] (0, 100)
-		declare pers ui_slider tuneSliders   [2] (0, 100)
-		declare allSliderIDs[] := concat(volumeSliders, tuneSliders)
-
-		declare const NUM_TABLE_COLUMNS := 100
-		declare ui_table myTable[NUM_TABLE_COLUMNS] (2, 2, 1000)
-		declare tableData[NUM_TABLE_COLUMNS]
-	end on
-
-	on ui_control(myTable)
-		tableData := concat(myTable)
-	end on
-	```
-
-
-* New array type called a list. Lists are a simple construct that allow you to append values to the end
-without having to specify the element index. Once declared, use the list_add() command to add values.
-They can only be used in the init callback and not in loops or 'if' statements.
-    ```
-	declare list controlIds[]
-	list_add(controlIds, get_ui_id(slider0))
-	list_add(controlIds, get_ui_id(slider1))
-	```
-
-* New list blocks. Instead of using a whole load of list_add() commands, you can declare a list and assign it a set of values in a code block. list_add() still works as normal. There is also a constant variable for the list size generated. You cannot use the pers or read keywords for the list block.
-    ```
-    list !menuItemText
-        "Oscillator"
-        "Filter"  
-        "LFO"
-    end list
-    message(menuItemText[0])
-    message(menuItemText.SIZE)
-
-    list myList
-        99
-        24
-        get_ui_id(volSlider)
-        get_ui_id(tuneSlider)
-        get_ui_id(panSlider)
-    end list
-    ```
-
-- Create a list of lists or sometimes called jagged arrays. This is a 2 dimensional version of the list array type, in which you can add single dimension arrays (or regular variables) to the list as elements. The syntax is similar to regular lists, except you are required to leave open brackets with a comma in them `[,]`. You can then access the data in the regular 2D array fashion `arrayName[0, 2]`. And also like the regular type of multidimensional arrays, if you need to access the raw single dimension version you can prefix the name with an underscore. Because the size of each element can be different, it is important to be careful that you are accessing the correct elements. The size of each element is stored in a special array called `arrayName.sizes`. So for example to get the size of the first element it would be `arrayName.sizes[0]`. The number of elements can be retrieved with the constant `arrayName.SIZE`, note that this is different from `num_elements(arrayName)`. Lists of lists also can be written in a list block, to denote that is a list of lists the open brackets with a comma is required. If the data can initialised on a declare array line (literals or constants), you can also just list raw data separated by commas in the list block.
-	```
-	on init
-		declare filterParams [] := (ENGINE_PAR_CUTOFF, ENGINE_PAR_RESONANCE)
-		declare reverbParams [] := (ENGINE_PAR_RV_SIZE, ENGINE_PAR_RV_DAMPING, ENGINE_PAR_RV_COLOUR)
-		declare delayParams  [] := (ENGINE_PAR_DL_DAMPING, ENGINE_PAR_DL_TIME, ENGINE_PAR_DL_PAN, ENGINE_PAR_DL_FEEDBACK)
-		declare wetParam := ENGINE_PAR_SEND_EFFECT_OUTPUT_GAIN
-
-		declare list engineParams[,]
-		list_add(engineParams, filterParams)
-		list_add(engineParams, reverbParams)
-		list_add(engineParams, delayParams)
-		list_add(engineParams, wetParam)
-		message(engineParams.SIZE)
-		message(engineParams[1, 1]) // Equal to ENGINE_PAR_RV_DAMPING.
-
-		activate_logger("C:/LogFile.nka")
-		PrintAllEngineParams()
-	end on
-
-	function PrintAllEngineParams()
-		declare i
-		declare j
-		for i := 0 to engineParams.SIZE - 1
-			for j := 0 to engineParams.sizes[i] - 1
-				print(engineParams[i, j])
-			end for
-		end for
-	end function
-
-	{
-	The data in the above section could be shortened by using list blocks.
-
-		// Alternatively the above section could be written like this:	
-		list engineParams2[,]
-			filterParams
-			reverbParams
-			delayParams
-			wetParam
-		end list
-
-		// Or even shorter, the values can be comma separated on new lines.
-		list engineParams3[,]
-			ENGINE_PAR_CUTOFF, ENGINE_PAR_RESONANCE
-			ENGINE_PAR_RV_SIZE, ENGINE_PAR_RV_DAMPING, ENGINE_PAR_RV_COLOUR
-			ENGINE_PAR_DL_DAMPING, ENGINE_PAR_DL_TIME, ENGINE_PAR_DL_PAN, ENGINE_PAR_DL_FEEDBACK
-			ENGINE_PAR_SEND_EFFECT_OUTPUT_GAIN
-		end list
-	}
-
-	```
-
-
-
-### UI Commands
-* New commands for setting UI control properties. These commands take an optional number of arguments so
-you do not bloat the compiled code unnecessarily. There is a command for each UI type, they have been 
-chosen to set the most commonly used properties of each type. There is also a command called 
-set_bounds(x, y, width, height) that works for any UI type. Below is a list of all the commands and the 
-arguments that each will take. The first argument is the control you wish to use, it can either be a UI variable or UI ID.
-	```
-	set_slider_properties(slider, default, picture, mouse_behaviour)
-	set_switch_properties(switch, text, picture, text_alignment, font_type, textpos_y)
-	set_label_properties(label, text, picture, text_alignment, font_type, textpos_y)
-	set_menu_properties(menu, picture, font_type, text_alignment, textpos_y)
-	set_table_properties(table, bar_color, zero_line_color)
-	set_button_properties(button, text, picture, text_alignment, font_type, textpos_y)
-	set_level_meter_properties(lev, bg_color, off_color, on_color, overload_color)
-	set_waveform_properties(waveform, bar_color, zero_line_color)
-	set_knob_properties(knob, text, default)
-	set_bounds(control, x, y, width, height)
-	```
-	
-	```
-	declare pers ui_switch onSwitch
-	set_switch_properties(onSwitch, "", "")
-	set_bounds(onSwitch, 0, 0, 20, 20)
-
-	declare pers ui_slider volumeSliders[4](0, 1000000)
-	for i := 0 to num_elements(volumeSliders) - 1
-		set_slider_properties(volumeSliders[i], 500000, "Knob")
-		set_bounds(volumeSliders[i], 10 + i * 50, 10) // We do not need to set a width and height, so they can just be left out. 
-	end for
-    ```
-
-### Macros
-* New command for iterating a macro in a similar way to a 'for' loop. This primarily useful in situations where
-Kontakt forces you to use a UI variable name instead of a UI ID number. First create a macro with 1 argument
-of integer type. Then use the iterate_macro() command somewhere in your code to execute the macro a given 
-number of times. The number of times is set in the same way a 'for' loop works.
-    ```
-    define NUM_MENUS := 5
-    on init
-    	declare pers ui_menu menus[NUM_MENUS]
-    	macro addMenuItems(#n#)
-    		add_menu_item(menus#n#, "Item1", 0)
-    	end macro
-    	iterate_macro(addMenuItems) := 0 to NUM_MENUS - 1
-    end on 
-    macro macroCallbacks(#n#)
-    	on ui_control(menus#n#)
-    		message(menus#n#)
-    	end on
-    end macro
-    iterate_macro(macroCallbacks) := 0 to NUM_MENUS - 1
-    ```
-
-* New iterate_macro functionality. There is a short way of iterating a one line macro. Simply put the line you wish to repeat in the brackets of the iterate_macro() command, and use the token #n# to show the places that you want numbers to be substituted. At least 1 #n# token must be found to use this functionality.
-
-    ```
-    define NUM_MENUS := 20
-    declare ui_menu menus[NUM_MENUS]
-    iterate_macro(add_menu_item(menus#n#, "Item", 0)) := 0 to NUM_MENUS - 1
-    ```
-
-* You can now define a set of literals strings to use in a new function called literate_macro(). These literal strings are used by the function to call a macro multiple times, each time using a different string as the argument. In similar fashion to the iterate_macro() function, you first need to create a macro with 1 argument, but this time the argument is any text replacement. Check if you can achieve what you want by using UI arrays before trying this method.
-    ```
-    on init
-        define literals sliderNames := (volume, pan, tune)
-        macro createSlider(#name#)
-            declare ui_slider #name#_slider (0, 100)
-        end macro
-        literate_macro(createSlider) on sliderNames
-    end on
-    macro sliderCallbacks(#name#)
-        on ui_control(#name#_slider)
-            message(#name#_slider)
-        end on
-    end macro
-    literate_macro(sliderCallbacks) on sliderNames
-    ```
-
-- Built-in text replacement macro for incrementing a number over lines of code. Each new line the macro will be a incremented by an amount specified. The syntax to start the incrementer is `START_INC(text, startNum, stepNum)`. You can then end the incrementer with END_INC. The incrementer is substituted after the normal macros are made, this makes it slightly more powerful than just a list of numbers in the source.
-	```
-	on init
-		START_INC(N, 0, 1)
-		message(N)     // message(0)
-		message(N & N) // message(1 & 1)
-		END_INC
-		f()
-		declare list !menuItems[]
-		START_INC(N, 0, 1)
-		CreateMenuItem(LFO, "LFO")
-		CreateMenuItem(ENV, "Envelope")
-		CreateMenuItem(CC , "CC Num")
-		END_INC
-	end on
-
-	function f()
-		START_INC(N, -2, -1)
-		message(N) // message(-2)
-		message(N) // message(-3)
-		END_INC
-	end function
-	macro CreateMenuItem(ID, text)
-		declare const ID := N
-		list_add(menuItems, text)
-	end macro
-
-	```
-
-### Debugging
-* New debugging functionality. Built into the compiler is a bit of script that is activated with the command `activate_logger(directory)` in the init callback of your main script (not an imported one).  The directory is the absolute file path of file where you wish to log messages to, for example `activate_logger("C:/logFile.nka")`. When activated, you can use the function `print()` to print massages to the .nka file. If you remove the `activate_logger()` line, the program will also remove any `print()` lines. This means you can easily switch between debugging mode or not, and leave no footprint when it's inactive. Behind the scenes, the compiler makes use of the persistence_changed callback. Therefore you can only use this command in Kontakt v5.5 or above. The logger is an .nka file that can be read by a simple exe program (https://github.com/SamWindell/LogFileReader), 
-so you can read the log in real-time.  On OS X you can't tail the file but you can open it with any text editor to see the contents.
-	```
-	on init
-		activate_logger("C:/Users/Sam/Desktop/Log File.nka")
-		print("Logger has begun!")
-		declare ui_switch mySwitch
-	end on
-
-	on ui_control(mySwitch)
-		print("Switch pressed, value: " & mySwitch)
-	end on
-	```
-In the example above if you were to just comment out the activate_logger() line, the script would compile fine. The logger is not active, therefore the print functions will be automatically
-omitted, leaving zero bloat in the output code. Have a look at the file logger.py if you would like to see how it works.
-
+```
+declare myArray[] := (79, 34, 22)
+declare !strings[] := ("s1", "s2")
+message(myArray.SIZE) // message(3)
+```
 ### Misc
-* Compiled code now contains a comment with the time and date it was compiled on.
+Compiled code now contains a comment with the time and date it was compiled on.
+
+## New Features
+
+### Define macros
+There is a new type of preprocessor macro called the 'define' macro. Defines are a way to do text substitutions at the very beginning of the compilation process. They are completely global and can be declared anywhere. They are not part of your actual program, so it is usally best to declare them outside of any callbacks (though sometimes it can improve readablity to put them inside callbacks/functions). 
+
+
+Some important things to note about defines:
+- Defines will substitute anything - variable names, Kontakt functions, etc. Because of this it is very important to use unique names for them. Using capital letters for the name might be a good idea.
+- They are just text substitutions, they have no concept of the script's structure. If you create a define in a regular macro (or any location), it will still exist regardless of whether the macro is called or not.
+- If you assign a maths expression to a define, wrap it in brackets. Defines will try and evaluate any maths expressions, however if for example the expression contains a declare const it will not be able to, therefore brackets are needed in order to behave correctly.
+```
+define NUM := 20
+define VALUE := (20 / 3)
+define STRING := "text"
+define FUNC(a, b) := (a + b)
+define MENU_NAME(#name#) := #name#Menu
+on init
+    message(NUM) // message(20)
+    message(FUNC(1, 2) * FUNC(3, 4)) // message((1 + 2) * (3 + 4))
+    declare ui_menu MENU_NAME(sound) // declare ui_menu soundMenu
+end on
+
+```
+Note: previous versions of the compiler required # symbols around the define value for when you want to do a literal text substitution, this is now handled automatically. Also in the past there was a variant of define called define literals, which was used to list a set of comma separated strings.
+
+### Structs
+Structs are a data structure for variables in Kontakt. They are used to group together a set of similar variables. While not as fully featured as the structs you might find in other programming languages, they are useful nonetheless. They can be considered to be instances of families (families are a already part of the language), rather than fully fledged structures. First, a struct is declared by using a struct block that starts with `struct <name>` and ends with `end on`. Inside this block are variable declarations (and nothing else). Once this struct is created, instances of it can be declared in your script using the following syntax: `declare &<StructName> <nameOfInstance>`, where StructName is the name of the struct, and name of instance is the name of the instance. The ampersand symbol is required to help the compile out with finding the struct type. Structs can also be declared as arrays or multidimensional arrays: `declare &<StructName> <nameOfInstance>[20]`. Structs can also have other structs as members, simply declare another struct inside the declaration block. The members of the struct are accessed with the dot operator, similarly to a family. If the struct has other structs as members then these will be accessed with another dot operator, and so on.
+
+Notes:
+- Arrays or multidimensional arrays of structs will have .SIZE constants generated. 
+- As explained in the multidimensional(M.D.) and UI array sections, the raw single dimension version of an array can 
+be accessed by prefixing the name with an underscore. For arrays of structs, the underscore of any members that are M.D. will 
+have the underscore at the beginning of the whole name, not just that dot seperated section.
+- It is possible to declare an instance of a struct in a function.
+```
+struct MyStruct
+    declare var := 2
+    declare array[2]
+    declare ui_switch switch
+end struct
+
+struct Point
+    declare x
+    declare y
+end struct
+
+// Use a define macro to simulate passing the struct as an argument to a function.
+define POINT(#pointName#) := #pointName#.x, #pointName#.y
+function offsetPoint(x, y, amount)
+    x := x + amount
+    y := y + amount
+end function
+
+on init
+    declare &MyStruct myStruct
+    declare &MyStruct singleArray[2]
+    declare &MyStruct multiArray[2, 3]
+    message(singleArray.SIZE)
+    message(multiArray.SIZE_D1)
+    message(multiArray.SIZE_D2)
+    singleArray[0].var := 20
+    multiArray[0, 1].array[0] := 2
+    singleArray[0].switch -> value := 0
+
+    declare &Point myPoint
+    offsetPoint(POINT(myPoint), 20)
+end on
+
+// Because ui_control callback does not accept UI IDs, we must access the raw version of the switch by using the underscore.
+// Note the position of the underscore - at the front of the whole name, not just the switch section.
+on ui_control(_singleArray.switch0)
+    message("switch")
+end on
+````
+
+Limitations:
+- You cannot initialise a struct member with a function, for example the following is not allowed: 
+`declare var := find_zone("zone")`. However these are fine: `declare num := ENGINE_PAR_VOLUME` or `declare @text := "blah"`
+- You cannot use the struct instance name in any operations, everything must be done by accessing the members. For example you 
+could not just try and assign one struct instance to another, each member will have to be assigned individually. (You could 
+create functions that add all struct members if you wanted to.)
+- You cannot make a struct persistent, but this can be done individually on the members.
+- Array struct members cannot be initisalised with a list: `declare array[3] := (2, 3, 4)` is not allowed. However arrays can be 
+initialsed to a single value: `declare array[3] := (2)`
+- Lists as struct members will only work for single instances of structs (not arrays).
+
+
+### Declare constant blocks
+New constant integer blocks. You can create a set of constant integers in a block. The value of the constants can optionally be automatic, by default the first is 0 and each one after is the previous + 1. There is also an integer array generated, though as usual if you do not use it, the compiler will omit it when 'Optimise compiled code' is on.
+```
+const colours
+    WHITE := 9FFFFFFh
+    BLACK := 9000000h
+    RED   := 9FF0000h
+    GREEN := 900FF00h
+    BLUE  := 90000FFh
+end const
+message(colours.SIZE) // How many elements are in colours.
+message(colours.BLACK)
+message(colours[0]) 
+
+const types
+    SEQUENCER // Auto generated to equal 0
+    LFO       // Auto generated to equal 1
+    GRID      // Auto generated to equal 2
+end const
+declare read ui_slider slider(0, types.SIZE - 1)
+if slider = types.SEQUENCER
+    message(slider)
+end if
+```
+
+### Variable persistence shorthand
+There are 2 keywords that can be used when declaring a variable as a handy way of setting the persistence. The first is `pers` which would be the same as writing make_persistent() in the next line. The second is `read` which is the same as writing make_persistent() and then read_persistent_var() in the next lines.
+```
+declare pers variable
+declare pers array[10]
+declare pers ui_switch mySwitch
+declare read ui_slider sliders[20] (0, 100)
+```
+
+
+
+### UI Arrays
+Declare arrays of UI controls. Use square brackets to state the number of elements. Regular const cannot be used here, only the new define constant or a literal. For ui_tables the first square bracket is for the number of elements in the array, the second for the number of columns. The UI ID of each can be accessed with (using 0 as an
+example) arrayName[0], or if you need the actual variable names it's arrayName0. UI arrays can also be multidimensional (see section below), in this case to access the raw variable names or the single dimension version you must prefix the name with an underscore. Note there is no .SIZE constants generated for a multi-dim UI array. The UI callbacks for a UI array can all be easily generated with a macro (see iterate_macro() section).
+```
+define NUM_CONTROLS := 40
+declare pers ui_slider volumeSliders[NUM_CONTROLS] (0, 100)
+declare ui_table tables[40] [100](2, 4, 100)
+declare ui_switch switches[2, 2]
+_switches0 -> value := 1 // Access the variable name of a multi-dim UI array with an underscore
+```
+
+```
+define NUM_LAYERS := 4
+define NUM_CONTROLS := 4
+on init
+    // Create all of the UI in one command. The total number of controls created 
+    // is simply equal to NUM_LAYERS * NUM_CONTROLS.
+    declare pers ui_slider sliders[NUM_LAYERS, NUM_CONTROLS] (0, 100)
+    declare i
+    declare j
+    for i := 0 to NUM_LAYERS - 1
+        for j := 0 to NUM_CONTROLS - 1
+            set_bounds(sliders[i, j], 10 + 40 * i, 10)
+        end for
+    end for
+end on
+function hideAllSliders()
+    // Here is an example of how you might want to use the single dimension version
+    // to effect all the sliders at once.
+    for i := 0 to num_elements(_sliders)
+        _sliders[i] -> hide := HIDE_WHOLE_CONTROL
+    end for
+end function
+macro sliderCallbacks(#n#)
+    on ui_control(_sliders#n#) // The single dimension version has an underscore.
+        message(_sliders#n#)
+    end on
+end macro
+iterate_macro(sliderCallbacks) := 0 to NUM_LAYERS * NUM_CONTROLS - 1 
+```
+
+### Multidimensional Arrays
+You can now create arrays with multiple dimensions. These can be either integers, strings or ui_controls. They will work with the pers/read keyword. Behind the scenes, these arrays work by declaring a regular single dimension array and a property with get/set functions. If you want to access the raw single dimension array, it is the same name as the multidimensional version except prefixed with an underscore: `_array[0]`. Each array also has built-in constants for the number of elements in each dimension. They follow this pattern: `<array-name>.SIZE_D1` or `<array-name>.SIZE_D2`, etc. You can initialise a multidimensional array, this works in the same way you would initialise a single dimension array regardless of the number of dimsions.
+```
+declare array[2, 3] := (1, 4, 6, 3, 7, 7) // 2D array with its 6 elements initialised.
+array[0, 1] := 100
+message(array[0, 1])
+message(array.SIZE_D1)
+declare ui_slider sliders[2, 3] (1, 100) // A 2D array of sliders
+declare !text[2, 2, 2] := ("text") // 3D array, all elements initialised to "text"
+```
+
+### Function for concatenating multiple arrays into one
+New function for concatenating any number of (single dimension) arrays into one. When used in a declare statement, you can declare an array with an open size `[]` and then assign it a value using the concat function. The array size will be auto calculated to equal the sum of the array sizes of the concatenated arrays. The concat function can also anywhere else in your code, just make sure the array is large enough otherwise you will get an error in Kontakt. The concat function can take one or more parameters, the order in which you list them is the order in which the array will contain the values. If you just have 1 parameter in the concat function it essentially makes one array equal to the other.
+```
+on init
+    declare data1[] := (20, 30, 40, 60)
+    declare data2[] := (40, 70, 50, 90)
+    declare myArray[] := concat(data1, data2)
+    declare pers ui_slider volumeSliders [2] (0, 100)
+    declare pers ui_slider tuneSliders   [2] (0, 100)
+    declare allSliderIDs[] := concat(volumeSliders, tuneSliders)
+    declare const NUM_TABLE_COLUMNS := 100
+    declare ui_table myTable[NUM_TABLE_COLUMNS] (2, 2, 1000)
+    declare tableData[NUM_TABLE_COLUMNS]
+end on
+on ui_control(myTable)
+    tableData := concat(myTable)
+end on
+```
+
+### Lists - a new array type for data
+New array type called a list. Lists are a simple construct that allow you to append values to the end without having to specify the element index. Once declared, use the list_add() command to add values. They can only be used in the init callback and not in loops or 'if' statements. There is a constant for the size generated listName.SIZE.
+```
+declare list controlIds[]
+list_add(controlIds, get_ui_id(slider0))
+list_add(controlIds, get_ui_id(slider1))
+```
+
+Instead of using a whole load of list_add() commands, you can declare a list and assign it a set of values in a code block. There is also a constant variable for the list size generated. You cannot use the pers or read keywords for the list block.
+```
+list !menuItemText[]
+    "Oscillator"
+    "Filter"  
+    "LFO"
+end list
+message(menuItemText[0])
+message(menuItemText.SIZE)
+list myList[]
+    99
+    24
+    get_ui_id(volSlider)
+    get_ui_id(tuneSlider)
+    get_ui_id(panSlider)
+end list
+```
+
+You can also create a list of lists or sometimes called jagged arrays. This is a 2 dimensional version of the list array type, in which you can add single dimension arrays (or regular variables) to the list as elements. The syntax is similar to regular lists, except you are required to leave open brackets with a comma in them `[,]`. You can then access the data in the regular 2D array fashion `arrayName[0, 2]`. And also like the regular type of multidimensional arrays, if you need to access the raw single dimension version you can prefix the name with an underscore. Because the size of each element can be different, it is important to be careful that you are accessing the correct elements. The size of each element is stored in a special array called `arrayName.sizes`. So for example to get the size of the first element it would be `arrayName.sizes[0]`. The number of elements can be retrieved with the constant `arrayName.SIZE`, note that this is different from `num_elements(arrayName)`. Lists of lists also can be written in a list block, to denote that is a list of lists the open brackets with a comma is required. If the data can initialised on a declare array line (literals or constants), you can also just list raw data separated by commas in the list block.
+```
+on init
+    declare filterParams [] := (ENGINE_PAR_CUTOFF, ENGINE_PAR_RESONANCE)
+    declare reverbParams [] := (ENGINE_PAR_RV_SIZE, ENGINE_PAR_RV_DAMPING, ENGINE_PAR_RV_COLOUR)
+    declare delayParams  [] := (ENGINE_PAR_DL_DAMPING, ENGINE_PAR_DL_TIME, ENGINE_PAR_DL_PAN, ENGINE_PAR_DL_FEEDBACK)
+    declare wetParam := ENGINE_PAR_SEND_EFFECT_OUTPUT_GAIN
+
+    declare list engineParams[,]
+    list_add(engineParams, filterParams)
+    list_add(engineParams, reverbParams)
+    list_add(engineParams, delayParams)
+    list_add(engineParams, wetParam)
+    message(engineParams.SIZE)
+    message(engineParams[1, 1]) // Equal to ENGINE_PAR_RV_DAMPING.
+
+    activate_logger("C:/LogFile.nka")
+    PrintAllEngineParams()
+end on
+
+function PrintAllEngineParams()
+    declare i
+    declare j
+    for i := 0 to engineParams.SIZE - 1
+        for j := 0 to engineParams.sizes[i] - 1
+            print(engineParams[i, j])
+        end for
+    end for
+end function
+
+{
+The data in the above section could be shortened by using list blocks.
+    // Alternatively the above section could be written like this:  
+    list engineParams2[,]
+        filterParams
+        reverbParams
+        delayParams
+        wetParam
+    end list
+
+    // Or even shorter, the values can be comma separated on new lines.
+    list engineParams3[,]
+        ENGINE_PAR_CUTOFF, ENGINE_PAR_RESONANCE
+        ENGINE_PAR_RV_SIZE, ENGINE_PAR_RV_DAMPING, ENGINE_PAR_RV_COLOUR
+        ENGINE_PAR_DL_DAMPING, ENGINE_PAR_DL_TIME, ENGINE_PAR_DL_PAN, ENGINE_PAR_DL_FEEDBACK
+        ENGINE_PAR_SEND_EFFECT_OUTPUT_GAIN
+    end list
+}
+```
+
+### Functions for setting UI properties
+New commands for setting UI control properties. These commands take an optional number of arguments so you do not bloat the compiled code unnecessarily. There is a command for each UI type, they have been chosen to set the most commonly used properties of each type. There is also a command called set_bounds(x, y, width, height) that works for any UI type. Below is a list of all the commands and the arguments that each will take. The first argument is the control you wish to use, it can either be a UI variable or UI ID.
+```
+set_slider_properties(slider, default, picture, mouse_behaviour)
+set_switch_properties(switch, text, picture, text_alignment, font_type, textpos_y)
+set_label_properties(label, text, picture, text_alignment, font_type, textpos_y)
+set_menu_properties(menu, picture, font_type, text_alignment, textpos_y)
+set_table_properties(table, bar_color, zero_line_color)
+set_button_properties(button, text, picture, text_alignment, font_type, textpos_y)
+set_level_meter_properties(lev, bg_color, off_color, on_color, overload_color)
+set_waveform_properties(waveform, bar_color, zero_line_color)
+set_knob_properties(knob, text, default)
+set_bounds(control, x, y, width, height)
+```
+    
+```
+declare pers ui_switch onSwitch
+set_switch_properties(onSwitch, "", "")
+set_bounds(onSwitch, 0, 0, 20, 20)
+
+declare pers ui_slider volumeSliders[4](0, 1000000)
+for i := 0 to num_elements(volumeSliders) - 1
+    set_slider_properties(volumeSliders[i], 500000, "Knob")
+    set_bounds(volumeSliders[i], 10 + i * 50, 10) // We do not need to set a width and height, so they can just be left out. 
+end for
+```
+
+### Iterate macros
+New command for iterating a macro in a similar way to a 'for' loop. This primarily useful in situations where Kontakt forces you to use a UI variable name instead of a UI ID number. First create a macro with 1 argument of integer type. Then use the iterate_macro() command somewhere in your code to execute the macro a given number of times. The number of times is set in the same way a 'for' loop works.
+```
+define NUM_MENUS := 5
+on init
+    declare pers ui_menu menus[NUM_MENUS]
+    macro addMenuItems(#n#)
+        add_menu_item(menus#n#, "Item1", 0)
+    end macro
+    iterate_macro(addMenuItems) := 0 to NUM_MENUS - 1
+end on 
+macro macroCallbacks(#n#)
+    on ui_control(menus#n#)
+        message(menus#n#)
+    end on
+end macro
+iterate_macro(macroCallbacks) := 0 to NUM_MENUS - 1
+```
+
+There is a also short way of iterating a one line macro. Simply put the line you wish to repeat in the brackets of the iterate_macro() command, and use the token #n# to show the places that you want numbers to be substituted. At least 1 #n# token must be found to use this functionality.
+```
+define NUM_MENUS := 20
+declare ui_menu menus[NUM_MENUS]
+iterate_macro(add_menu_item(menus#n#, "Item", 0)) := 0 to NUM_MENUS - 1
+```
+
+### Literate macros
+There is a related function to `iterate_macro()` called `literate_macro()` which instead of numbers iterates with a list of literal strings. These literal strings are used by the function to call a macro multiple times, each time using a different string as the argument. In similar fashion to the iterate_macro() function, you first need to create a macro with 1 argument, but this time the argument is any text replacement. The function expects a list of comma separated strings, it is often useful to define this beforehand. This function also has a shorthand for one line macros, this time using #l# as the token instead of #n#.
+```
+define SLIDER_NAMES := volume, pan, tune
+on init
+    literate_macro(declare ui_slider #l#_slider (0, 100)) on SLIDER_NAMES
+    literate_macro(message(#l#)) on "s1", "s2", "s3"
+end on
+macro sliderCallbacks(#name#)
+    on ui_control(#name#_slider)
+        message(#name#_slider)
+    end on
+end macro
+literate_macro(sliderCallbacks) on SLIDER_NAMES
+```
+
+### Automatic number incrementer
+Built-in text replacement macro for incrementing a number over lines of code. Each new line the macro will be a incremented by an amount specified. The syntax to start the incrementer is `START_INC(text, startNum, stepNum)`. You can then end the incrementer with `END_INC`. The incrementer is substituted after the normal macros are made, this makes it slightly more powerful than just a list of numbers in the source.
+```
+on init
+    START_INC(N, 0, 1)
+    message(N)     // message(0)
+    message(N & N) // message(1 & 1)
+    END_INC
+    f()
+    declare list !menuItems[]
+    START_INC(N, 0, 1)
+    CreateMenuItem(LFO, "LFO")
+    CreateMenuItem(ENV, "Envelope")
+    CreateMenuItem(CC , "CC Num")
+    END_INC
+end on
+function f()
+    START_INC(N, -2, -1)
+    message(N) // message(-2)
+    message(N) // message(-3)
+    END_INC
+end function
+macro CreateMenuItem(ID, text)
+    declare const ID := N
+    list_add(menuItems, text)
+end macro
+```
+### Built in log file debugging
+New debugging functionality. Built into the compiler is a bit of script that is activated with the command `activate_logger(directory)` in the init callback of your main script (not an imported one).  The directory is the absolute file path of file where you wish to log messages to, for example `activate_logger("C:/logFile.nka")`. When activated, you can use the function `print()` to print massages to the .nka file. If you remove the `activate_logger()` line, the program will also remove any `print()` lines. This means you can easily switch between debugging mode or not, and leave no footprint when it's inactive. Behind the scenes, the compiler makes use of the persistence_changed callback. Therefore you can only use this command in Kontakt v5.5 or above. The logger is an .nka file that can be read by a text editor. If you are using windows 10 this application can be used : https://github.com/SamWindell/LogFileReader.
+```
+on init
+    activate_logger("C:/Users/Sam/Desktop/Log File.nka")
+    print("Logger has begun!")
+    declare ui_switch mySwitch
+end on
+on ui_control(mySwitch)
+    print("Switch pressed, value: " & mySwitch)
+end on
+```
+In the example above if you were to just comment out the activate_logger() line, the script would compile fine. The logger is not active, therefore the print functions will be automatically omitted, leaving zero bloat in the output code. Have a look at the file logger.py if you would like to see how it works. The logger will trigger the async callback everytime you use print() therefore there is a variable `LOGGER_ASYNC_ID` that you can use to filter out the logger messages in the async callback.
 
