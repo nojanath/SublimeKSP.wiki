@@ -6,3 +6,4 @@
   * Type “Install Package”
   * Type “KSP” or "Kontakt" and select "KSP (Kontakt Script Processor)"
   * Hit Enter to install
+  * Restart Sublime
