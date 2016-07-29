@@ -57,6 +57,7 @@ Some important things to note about defines:
 - Defines will substitute anything - variable names, Kontakt functions, etc. Because of this it is very important to use unique names for them. Using capital letters for the name might be a good idea.
 - They are just text substitutions, they have no concept of the script's structure. If you create a define in a regular macro (or any location), it will still exist regardless of whether the macro is called or not.
 - If you assign a maths expression to a define, wrap it in brackets. Defines will try and evaluate any maths expressions, however if for example the expression contains a declare const it will not be able to, therefore brackets are needed in order to behave correctly.
+- Don't use symbol prefixes for defines `!%$@`.
 ```
 define NUM := 20
 define VALUE := (20 / 3)
