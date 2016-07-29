@@ -79,8 +79,7 @@ Structs are a data structure for variables in Kontakt. They are used to group to
 Notes:
 - Arrays or multidimensional arrays of structs will have .SIZE constants generated. 
 - As explained in the multidimensional(M.D.) and UI array sections, the raw single dimension version of an array can 
-be accessed by prefixing the name with an underscore. For arrays of structs, the underscore of any members that are M.D. will 
-have the underscore at the beginning of the whole name, not just that dot seperated section.
+be accessed by prefixing the name with an underscore. For arrays of structs, the underscore of any members that are M.D. will have the underscore at the beginning of the whole name, not just that dot separated section.
 - It is possible to declare an instance of a struct in a function.
 ```
 struct MyStruct
@@ -126,13 +125,11 @@ end on
 Limitations:
 - You cannot initialise a struct member with a function, for example the following is not allowed: 
 `declare var := find_zone("zone")`. However these are fine: `declare num := ENGINE_PAR_VOLUME` or `declare @text := "blah"`
-- You cannot use the struct instance name in any operations, everything must be done by accessing the members. For example you 
-could not just try and assign one struct instance to another, each member will have to be assigned individually. (You could 
-create functions that add all struct members if you wanted to.)
+- You cannot use the struct instance name in any operations, everything must be done by accessing the members. For example you could not just try and assign one struct instance to another, each member will have to be assigned individually. (You could create functions that add all struct members if you wanted to.)
 - You cannot make a struct persistent, but this can be done individually on the members.
-- Array struct members cannot be initisalised with a list: `declare array[3] := (2, 3, 4)` is not allowed. However arrays can be 
-initialsed to a single value: `declare array[3] := (2)`
+- Array struct members cannot be initialised with a list: `declare array[3] := (2, 3, 4)` is not allowed. However arrays can be initialised to a single value: `declare array[3] := (2)`
 - Lists as struct members will only work for single instances of structs (not arrays).
+- You cannot make arrays of structs which have declare consts.
 
 
 ### Declare constant blocks
