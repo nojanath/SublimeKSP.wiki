@@ -216,6 +216,7 @@ declare array[2, 3] := (1, 4, 6, 3, 7, 7) // 2D array with its 6 elements initia
 array[0, 1] := 100
 message(array[0, 1])
 message(array.SIZE_D1)
+load_array(_array, 1) // When accessing the array as a whole, we use the underscored version
 declare ui_slider sliders[2, 3] (1, 100) // A 2D array of sliders
 declare !text[2, 2, 2] := ("text") // 3D array, all elements initialised to "text"
 ```
