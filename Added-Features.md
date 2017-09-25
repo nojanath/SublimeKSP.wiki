@@ -158,12 +158,17 @@ end if
 ```
 
 ### Variable persistence shorthand
-There are 2 keywords that can be used when declaring a variable as a handy way of setting the persistence. The first is `pers` which would be the same as writing make_persistent() in the next line. The second is `read` which is the same as writing make_persistent() and then read_persistent_var() in the next lines.
+There are 3 keywords that can be used when declaring a variable as a handy way of setting the persistence.
+
+The first is `pers` which would be the same as writing make_persistent() in the next line.
+The second is `read` which is the same as writing make_persistent() and then read_persistent_var() in the next lines.
+The third is `instpers` which is the same as writing make_instr_persistent() in the next line.
 ```
 declare pers variable
 declare pers array[10]
 declare pers ui_switch mySwitch
 declare read ui_slider sliders[20] (0, 100)
+declare instpers selected_tab
 ```
 
 
