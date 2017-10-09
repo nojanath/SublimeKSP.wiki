@@ -28,7 +28,7 @@ the end of a line. `{}` comments still work as normal. Sublime hotkey <kbd>Ctrl<
 SublimeKSP offers ways to write numbers in hex and binary formats:
 ```
 declare a
-a := 0x77AAFF // sets a to 7842559
+a := 0x77AAFF // sets a to 77AAFF, or 7842559
 a := 077AAFFh // sets a to 77AAFF, or 7842559. First 0 can be a digit 0-9!
 a := 1100b // LSB-right, sets a to 12
 a := b1100 // LSB-left, sets a to 3
