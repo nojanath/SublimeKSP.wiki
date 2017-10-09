@@ -24,6 +24,13 @@ This list isn't completely comprehensive, but it should give a good overview of 
 New single line comments. Use `//` to start a comment, unlike the default `{}` these comments always finish at
 the end of a line. `{}` comments still work as normal. Sublime hotkey <kbd>Ctrl</kbd><kbd>/</kbd> will now use `//`, and block comment hotkey <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>/</kbd> will use `{}`.
 
+### Number Types
+SublimeKSP offers ways to write numbers in hex and binary formats:
+```
+declare a
+a := 0x77AAFF // sets a to 7842559
+a := 077AAFFh // sets a to 77AAFF, or 7842559
+
 ### Less constrained variable initialisation 
 You can now always assign a value to a variable on the same line you declare it, where before you could only do this with constants.
 ```
