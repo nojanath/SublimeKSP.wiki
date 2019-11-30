@@ -1,3 +1,27 @@
+- [New Extended Syntax](#new-extended-syntax)
+  * [The Order of the Preprocessor](#the-order-of-the-preprocessor)
+- [Handy Syntax Improvements](#handy-syntax-improvements)
+  * [Comments](#comments)
+  * [Number Types](#number-types)
+  * [Less constrained variable initialisation](#less-constrained-variable-initialisation)
+  * [String array improvements](#string-array-improvements)
+  * [Automatic array size](#automatic-array-size)
+  * [Misc](#misc)
+- [New Features](#new-features)
+  * [Define macros](#define-macros)
+  * [Structs](#structs)
+  * [Declare constant blocks](#declare-constant-blocks)
+  * [Variable persistence shorthand](#variable-persistence-shorthand)
+  * [UI Arrays](#ui-arrays)
+  * [Multidimensional Arrays](#multidimensional-arrays)
+  * [Function for concatenating multiple arrays into one](#function-for-concatenating-multiple-arrays-into-one)
+  * [Lists - a new array type for data](#lists---a-new-array-type-for-data)
+  * [Functions for setting UI properties](#functions-for-setting-ui-properties)
+  * [Iterate macros](#iterate-macros)
+  * [Literate macros](#literate-macros)
+  * [Automatic number incrementer](#automatic-number-incrementer)
+  * [Built in log file debugging](#built-in-log-file-debugging)
+
 ## New Extended Syntax
 
 Added to the compiler are a set of new functions that making programming in Kontakt script nicer. These functions are part of the preprocessor, which occurs near the beginning of the compiling process. Syntax highlighting for these new commands has been included. These new additions will not negatively effect any of your current programs. It is highly recommended that the option in the tools menu for 'Optimize compliled code' is turned on! It is also recommended that you only use the variable prefixes `!%$@` when you have to.
