@@ -49,6 +49,8 @@ the end of a line. `{}` comments still work as normal. Sublime hotkey <kbd>Ctrl<
 
 Note that you should **not** use // comments within inlined array initializers, because this will not work! In this case always use the default {} comments.
 
+There is also a new variant for block comment, `/* */`, like in C/C++.
+
 ### Number Types
 SublimeKSP offers ways to write numbers in hex and binary formats:
 ```
