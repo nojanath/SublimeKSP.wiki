@@ -1,1 +1,0 @@
-[https://github.com/nojanath/SublimeKSP/issues/138](New Extended Syntax)
