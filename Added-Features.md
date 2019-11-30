@@ -375,6 +375,7 @@ The data in the above section could be shortened by using list blocks.
 ### Functions for setting UI properties
 New commands for setting UI control properties. These commands take an optional number of arguments so you do not bloat the compiled code unnecessarily. There is a command for each UI type, they have been chosen to set the most commonly used properties of each type. There is also a command called set_bounds(x, y, width, height) that works for any UI type. Below is a list of all the commands and the arguments that each will take. The first argument is the control you wish to use, it can either be a UI variable or UI ID.
 ```
+set_bounds(control, x, y, width, height)
 set_slider_properties(slider, default, picture, mouse_behaviour)
 set_switch_properties(switch, text, picture, text_alignment, font_type, textpos_y)
 set_label_properties(label, text, picture, text_alignment, font_type, textpos_y)
@@ -384,7 +385,6 @@ set_button_properties(button, text, picture, text_alignment, font_type, textpos_
 set_level_meter_properties(lev, bg_color, off_color, on_color, overload_color)
 set_waveform_properties(waveform, bar_color, zero_line_color)
 set_knob_properties(knob, text, default)
-set_bounds(control, x, y, width, height)
 ```
     
 ```
