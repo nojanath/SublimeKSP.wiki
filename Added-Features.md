@@ -1,4 +1,3 @@
-
 ## New Extended Syntax
 
 Added to the compiler are a set of new functions that making programming in Kontakt script nicer. These functions are part of the preprocessor, which occurs near the beginning of the compiling process. Syntax highlighting for these new commands has been included. These new additions will not negatively effect any of your current programs. It is highly recommended that the option in the tools menu for 'Optimize compliled code' is turned on! It is also recommended that you only use the variable prefixes `!%$@` when you have to.
