@@ -6,7 +6,7 @@
   * [Less constrained variable initialisation](#less-constrained-variable-initialisation)
   * [String array improvements](#string-array-improvements)
   * [Automatic array size](#automatic-array-size)
-  * [Misc](#misc)
+  * [Miscellaneous](#miscellaneous)
 - [New Features](#new-features)
   * [Define macros](#define-macros)
   * [Structs](#structs)
@@ -79,8 +79,24 @@ declare myArray[] := (79, 34, 22)
 declare !strings[] := ("s1", "s2")
 message(myArray.SIZE) // message(3)
 ```
-### Misc
+### Miscellaneous
 Compiled code now contains a comment with the time and date it was compiled on.
+
+Built-in defines were added that allow you to use time and date in various formats as strings directly in your code. They are:
+
+`__SEC__`
+`__MIN__`
+`__HOUR__`
+`__HOUR12__`
+`__AMPM__`
+`__DAY__`
+`__MONTH__`
+`__YEAR__`
+`__YEAR2__`
+`__LOCALE_MONTH__`
+`__LOCALE_MONTH_ABBR__`
+`__LOCALE_DATE__`
+`__LOCALE_TIME__`
 
 ## New Features
 
