@@ -379,14 +379,18 @@ New commands for setting UI control properties. These commands take an optional 
 ```
 set_bounds(control, x, y, width, height)
 set_slider_properties(slider, default, picture, mouse_behaviour)
-set_switch_properties(switch, text, picture, text_alignment, font_type, textpos_y)
-set_label_properties(label, text, picture, text_alignment, font_type, textpos_y)
-set_menu_properties(menu, picture, font_type, text_alignment, textpos_y)
-set_table_properties(table, bar_color, zero_line_color)
 set_button_properties(button, text, picture, text_alignment, font_type, textpos_y)
-set_level_meter_properties(lev, bg_color, off_color, on_color, overload_color)
-set_waveform_properties(waveform, bar_color, zero_line_color)
 set_knob_properties(knob, text, default)
+set_label_properties(label, text, picture, text_alignment, font_type, textpos_y)
+set_level_meter_properties(level_meter, bg_color, off_color, on_color, overload_color)
+set_menu_properties(menu, picture, font_type, text_alignment, textpos_y)
+set_switch_properties(switch, text, picture, text_alignment, font_type, textpos_y)
+set_table_properties(table, bar_color, zero_line_color)
+set_text_edit_properties(text_edit, text, picture, text_alignment, font_type, textpos_y)
+set_value_edit_properties(value_edit, text, font_type, textpos_y, show_arrows)
+set_waveform_properties(waveform, bar_color, zero_line_color, bg_color, bg_alpha, wave_color, wave_cursor_color, slicemarkers_color, wf_vis_mode)
+set_wavetable2d_properties(wavetable, wt_zone, bg_color, bg_alpha, wave_color, wave_alpha, wave_end_color, wave_end_alpha)
+set_wavetable3d_properties(wavetable, wt_zone, bg_color, bg_alpha, wavetable_color, wavetable_alpha, wavetable_end_color, wavetable_end_alpha, parallax_x, parallax_y)
 ```
     
 ```
