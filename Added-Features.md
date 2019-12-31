@@ -16,7 +16,7 @@
   * [Multidimensional Arrays](#multidimensional-arrays)
   * [Function for concatenating multiple arrays into one](#function-for-concatenating-multiple-arrays-into-one)
   * [Lists - a new array type for data](#lists---a-new-array-type-for-data)
-  * [Functions for setting UI properties](#functions-for-setting-ui-properties)
+  * [Functions for setting UI control properties](#functions-for-setting-ui-control-properties)
   * [Iterate macros](#iterate-macros)
   * [Literate macros](#literate-macros)
   * [Automatic number incrementer](#automatic-number-incrementer)
@@ -374,7 +374,7 @@ The data in the above section could be shortened by using list blocks.
 }
 ```
 
-### Functions for setting UI properties
+### Functions for setting UI control properties
 New commands for setting UI control properties. These commands take an optional number of arguments so you do not bloat the compiled code unnecessarily. There is a command for each UI type, they have been chosen to set the most commonly used properties of each type. There is also a command called set_bounds(x, y, width, height) that works for any UI type. Below is a list of all the commands and the arguments that each will take. The first argument is the control you wish to use, it can either be a UI variable or UI ID.
 ```
 set_bounds(control, x, y, width, height)
