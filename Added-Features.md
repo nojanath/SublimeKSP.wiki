@@ -87,7 +87,8 @@ Compiled code now contains a comment with the time and date it was compiled on.
 
 Built-in defines were added that allow you to use time and date in various formats as strings directly in your code. They are:
 
-```__SEC__
+```
+__SEC__
 __MIN__
 __HOUR__
 __HOUR12__
@@ -99,7 +100,8 @@ __YEAR2__
 __LOCALE_MONTH__
 __LOCALE_MONTH_ABBR__
 __LOCALE_DATE__
-__LOCALE_TIME__```
+__LOCALE_TIME__
+```
 
 ## New Features
 
@@ -110,10 +112,12 @@ This is achieved with a new command, `import_nckp(<path>)`. This command can be 
 
 Compiler will throw an error if the .nckp file doesn't exist at the specified path, and also if both `make_perfview` and `load_performance_view()` are found inside init callback, as this is not supported by Kontakt.
 
-```on init
+```
+on init
 	import_nckp("C:\Work\Project\Resources\performance_view\my_GUI.nckp")
 	load_performance_view("my_GUI")
-end on```
+end on
+```
 
 ### Define macros
 There is a new type of preprocessor macro called the 'define' macro. Defines are a way to do text substitutions at the very beginning of the compilation process. They are completely global and can be declared anywhere. They are not part of your actual program, so it is usally best to declare them outside of any callbacks (though sometimes it can improve readablity to put them inside callbacks/functions). 
