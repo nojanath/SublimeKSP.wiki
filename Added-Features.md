@@ -1,5 +1,5 @@
 - [New Extended Syntax](#new-extended-syntax)
-  * [The Order of the Preprocessor](#the-order-of-the-preprocessor)
+  * [Processing order of the preprocessor](#processing-order-of-the-preprocessor)
 - [Handy Syntax Improvements](#handy-syntax-improvements)
   * [Comments](#comments)
   * [Number Types](#number-types)
@@ -8,26 +8,26 @@
   * [Automatic array size](#automatic-array-size)
   * [Miscellaneous](#miscellaneous)
 - [New Features](#new-features)
-  * [Creator Tools GUI Designer support](#creator-tools-gui-designer-support)
+  * [Creator Tools GUI Designer Support](#creator-tools-gui-designer-support)
   * [Define macros](#define-macros)
   * [Structs](#structs)
   * [Declare constant blocks](#declare-constant-blocks)
-  * [Variable persistence shorthand](#variable-persistence-shorthand)
+  * [Variable Persistence Shorthand](#variable-persistence-shorthand)
   * [UI Arrays](#ui-arrays)
   * [Multidimensional Arrays](#multidimensional-arrays)
-  * [Function for array concatenation](#function-for-array-concatenation)
+  * [Function for Array Concatenation](#function-for-array-concatenation)
   * [Lists - a new array type for data](#lists---a-new-array-type-for-data)
-  * [Functions for setting UI control properties](#functions-for-setting-ui-control-properties)
+  * [Functions for Setting UI Control Properties](#functions-for-setting-ui-control-properties)
   * [Iterate macros](#iterate-macros)
   * [Literate macros](#literate-macros)
-  * [Automatic number incrementer](#automatic-number-incrementer)
-  * [Built in log file debugging](#built-in-log-file-debugging)
+  * [Automatic Number Incrementer](#automatic-number-incrementer)
+  * [Built-in Log File Debugging](#built-in-log-file-debugging)
 
 ## New Extended Syntax
 
-Added to the compiler are a set of new functions that making programming in Kontakt script nicer. These functions are part of the preprocessor, which occurs near the beginning of the compiling process. Syntax highlighting for these new commands has been included. These new additions will not negatively effect any of your current programs. It is highly recommended that the option in the tools menu for 'Optimize compliled code' is turned on! It is also recommended that you only use the variable prefixes `!%$@` when you have to.
+Added to the compiler are a set of new functions that making programming in Kontakt script easier. These functions are part of the preprocessor, which occurs near the beginning of the compiling process. Syntax highlighting for these new commands has been included. These new additions will not negatively affect any of your current scripts. It is highly recommended that the 'Optimize compliled code' compiler option is turned on! It is also recommended that you only use the variable prefixes `!%$@` when you have to.
 
-### The Order of the Preprocessor
+### Processing order of the preprocessor 
 This list isn't completely comprehensive, but it should give a good overview of the order in which the preprocessor performs it's functions. It is perhaps useful to have this knowledge so macros can be better utilised.
 
 - Firstly, code is imported from other files where the import command is used.
@@ -227,7 +227,7 @@ if slider = types.SEQUENCER
 end if
 ```
 
-### Variable persistence shorthand
+### Variable Persistence Shorthand
 There are 3 keywords that can be used when declaring a variable as a handy way of setting the persistence.
 
 The first is `pers` which would be the same as writing make_persistent() in the next line.
@@ -296,7 +296,7 @@ declare ui_slider sliders[2, 3] (1, 100) // A 2D array of sliders
 declare !text[2, 2, 2] := ("text") // 3D array, all elements initialised to "text"
 ```
 
-### Function for array concatenation
+### Function for Array Concatenation
 New function for concatenating any number of (single dimension) arrays into one. When used in a declare statement, you can declare an array with an open size `[]` and then assign it a value using the concat function. The array size will be automatically calculated to equal the sum of the array sizes of the concatenated arrays. The concat function can also be used anywhere else in your code, just make sure the array is large enough, otherwise you will get an error in Kontakt. The concat function can take one or more parameters, the order in which you list them is the order in which the array will contain the values. If you just have 1 parameter in the concat function it essentially makes one array equal to the other.
 ```
 on init
@@ -391,7 +391,7 @@ The data in the above section could be shortened by using list blocks.
 }
 ```
 
-### Functions for setting UI control properties
+### Functions for Setting UI Control Properties
 These commands take an optional number of arguments so you do not bloat the compiled code unnecessarily. There is a command for each UI type, they have been chosen to set the most commonly used properties of each type. There is also a command called set_bounds(x, y, width, height) that works for any UI type. Below is a list of all the commands and the arguments that each will take. The first argument is the control you wish to use, it can either be the literal name of the UI variable or its UI ID.
 ```
 set_bounds(control, x, y, width, height)
@@ -422,7 +422,7 @@ for i := 0 to num_elements(volumeSliders) - 1
 end for
 ```
 
-### Iterate macros
+### Iterate Macros
 New command for iterating a macro in a similar way to a 'for' loop. This primarily useful in situations where Kontakt forces you to use a UI variable name instead of a UI ID number. First create a macro with 1 argument of integer type. Then use the iterate_macro() command somewhere in your code to execute the macro a given number of times. The number of times is set in the same way a 'for' loop works.
 ```
 define NUM_MENUS := 5
@@ -448,7 +448,7 @@ declare ui_menu menus[NUM_MENUS]
 iterate_macro(add_menu_item(menus#n#, "Item", 0)) := 0 to NUM_MENUS - 1
 ```
 
-### Literate macros
+### Literate Macros
 There is a related function to `iterate_macro()` called `literate_macro()` which instead of numbers iterates with a list of literal strings. These literal strings are used by the function to call a macro multiple times, each time using a different string as the argument. In similar fashion to the iterate_macro() function, you first need to create a macro with 1 argument, but this time the argument is any text replacement. The function expects a list of comma separated strings, it is often useful to define this beforehand. This function also has a shorthand for one line macros, this time using #l# as the token instead of #n#.
 ```
 define SLIDER_NAMES := volume, pan, tune
@@ -464,7 +464,7 @@ end macro
 literate_macro(sliderCallbacks) on SLIDER_NAMES
 ```
 
-### Automatic number incrementer
+### Automatic Number Incrementer
 Built-in text replacement macro for incrementing a number over lines of code. Each new line the macro will be a incremented by an amount specified. The syntax to start the incrementer is `START_INC(text, startNum, stepNum)`. You can then end the incrementer with `END_INC`. The incrementer is substituted after the normal macros are made, this makes it slightly more powerful than just a list of numbers in the source.
 ```
 on init
@@ -491,7 +491,7 @@ macro CreateMenuItem(ID, text)
     list_add(menuItems, text)
 end macro
 ```
-### Built in log file debugging
+### Built-in Log File Debugging
 New debugging functionality. Built into the compiler is a bit of script that is activated with the command `activate_logger(directory)` in the init callback of your main script (not an imported one).  The directory is the absolute file path of file where you wish to log messages to, for example `activate_logger("C:/logFile.nka")`. When activated, you can use the function `print()` to print massages to the .nka file. If you remove the `activate_logger()` line, the program will also remove any `print()` lines. This means you can easily switch between debugging mode or not, and leave no footprint when it's inactive. Behind the scenes, the compiler makes use of the persistence_changed callback. Therefore you can only use this command in Kontakt v5.5 or above. The logger is an .nka file that can be read by a text editor. If you are using windows 10 this application can be used : https://github.com/SamWindell/LogFileReader.
 ```
 on init
