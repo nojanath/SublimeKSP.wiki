@@ -14,7 +14,7 @@
   * [Variable persistence shorthand](#variable-persistence-shorthand)
   * [UI Arrays](#ui-arrays)
   * [Multidimensional Arrays](#multidimensional-arrays)
-  * [Function for concatenating multiple arrays into one](#function-for-concatenating-multiple-arrays-into-one)
+  * [Function for array concatenation](#function-for-array-concatenation)
   * [Lists - a new array type for data](#lists---a-new-array-type-for-data)
   * [Functions for setting UI control properties](#functions-for-setting-ui-control-properties)
   * [Iterate macros](#iterate-macros)
@@ -279,7 +279,7 @@ declare ui_slider sliders[2, 3] (1, 100) // A 2D array of sliders
 declare !text[2, 2, 2] := ("text") // 3D array, all elements initialised to "text"
 ```
 
-### Function for concatenating multiple arrays into one
+### Function for array concatenation
 New function for concatenating any number of (single dimension) arrays into one. When used in a declare statement, you can declare an array with an open size `[]` and then assign it a value using the concat function. The array size will be auto calculated to equal the sum of the array sizes of the concatenated arrays. The concat function can also anywhere else in your code, just make sure the array is large enough otherwise you will get an error in Kontakt. The concat function can take one or more parameters, the order in which you list them is the order in which the array will contain the values. If you just have 1 parameter in the concat function it essentially makes one array equal to the other.
 ```
 on init
