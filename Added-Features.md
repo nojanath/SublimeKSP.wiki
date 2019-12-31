@@ -280,7 +280,7 @@ declare !text[2, 2, 2] := ("text") // 3D array, all elements initialised to "tex
 ```
 
 ### Function for array concatenation
-New function for concatenating any number of (single dimension) arrays into one. When used in a declare statement, you can declare an array with an open size `[]` and then assign it a value using the concat function. The array size will be auto calculated to equal the sum of the array sizes of the concatenated arrays. The concat function can also anywhere else in your code, just make sure the array is large enough otherwise you will get an error in Kontakt. The concat function can take one or more parameters, the order in which you list them is the order in which the array will contain the values. If you just have 1 parameter in the concat function it essentially makes one array equal to the other.
+New function for concatenating any number of (single dimension) arrays into one. When used in a declare statement, you can declare an array with an open size `[]` and then assign it a value using the concat function. The array size will be automatically calculated to equal the sum of the array sizes of the concatenated arrays. The concat function can also be used anywhere else in your code, just make sure the array is large enough, otherwise you will get an error in Kontakt. The concat function can take one or more parameters, the order in which you list them is the order in which the array will contain the values. If you just have 1 parameter in the concat function it essentially makes one array equal to the other.
 ```
 on init
     declare data1[] := (20, 30, 40, 60)
