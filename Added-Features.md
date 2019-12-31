@@ -8,6 +8,7 @@
   * [Automatic array size](#automatic-array-size)
   * [Miscellaneous](#miscellaneous)
 - [New Features](#new-features)
+  * [Creator Tools' GUI Designer support](#creator-tools-gui-designer-support)
   * [Define macros](#define-macros)
   * [Structs](#structs)
   * [Declare constant blocks](#declare-constant-blocks)
@@ -101,6 +102,8 @@ Built-in defines were added that allow you to use time and date in various forma
 `__LOCALE_TIME__`
 
 ## New Features
+
+### Creator Tools' GUI Designer support
 
 ### Define macros
 There is a new type of preprocessor macro called the 'define' macro. Defines are a way to do text substitutions at the very beginning of the compilation process. They are completely global and can be declared anywhere. They are not part of your actual program, so it is usally best to declare them outside of any callbacks (though sometimes it can improve readablity to put them inside callbacks/functions). 
