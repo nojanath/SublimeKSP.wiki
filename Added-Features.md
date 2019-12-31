@@ -87,23 +87,33 @@ Compiled code now contains a comment with the time and date it was compiled on.
 
 Built-in defines were added that allow you to use time and date in various formats as strings directly in your code. They are:
 
-`__SEC__`
-`__MIN__`
-`__HOUR__`
-`__HOUR12__`
-`__AMPM__`
-`__DAY__`
-`__MONTH__`
-`__YEAR__`
-`__YEAR2__`
-`__LOCALE_MONTH__`
-`__LOCALE_MONTH_ABBR__`
-`__LOCALE_DATE__`
-`__LOCALE_TIME__`
+```__SEC__
+__MIN__
+__HOUR__
+__HOUR12__
+__AMPM__
+__DAY__
+__MONTH__
+__YEAR__
+__YEAR2__
+__LOCALE_MONTH__
+__LOCALE_MONTH_ABBR__
+__LOCALE_DATE__
+__LOCALE_TIME__```
 
 ## New Features
 
 ### Creator Tools' GUI Designer support
+Since Creator Tools 1.2 release that coincided with Kontakt version 6.2, Creator Tools contains a property-based GUI Designer tool to create performance views. There is a new file type to store these performance views, .nckp, which is JSON-based. SublimeKSP supports importing these .nckp files since version 1.9.0 so that the compiler can pull all UI control definitions from them, and proceed with compilation smoothly.
+
+This is achieved with a new command, `import_nckp(<path>)`. This command can be used in any callback (or even outside of them). Path can be absolute or relative. Multiple .nckp files can be imported and parsed. Note that this only parses the files, it doesn't actually load the performance views. For this, you still need to use `load_performance_view()` command (consult KSP reference).
+
+Compiler will throw an error if the .nckp file doesn't exist at the specified path, and also if both `make_perfview` and `load_performance_view()` are found inside init callback, as this is not supported by Kontakt.
+
+```on init
+	import_nckp("C:\Work\Project\Resources\performance_view\my_GUI.nckp")
+	load_performance_view("my_GUI")
+end on```
 
 ### Define macros
 There is a new type of preprocessor macro called the 'define' macro. Defines are a way to do text substitutions at the very beginning of the compilation process. They are completely global and can be declared anywhere. They are not part of your actual program, so it is usally best to declare them outside of any callbacks (though sometimes it can improve readablity to put them inside callbacks/functions). 
