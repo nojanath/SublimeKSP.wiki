@@ -9,17 +9,17 @@
   * [Miscellaneous](#miscellaneous)
 - [New Features](#new-features)
   * [Creator Tools GUI Designer Support](#creator-tools-gui-designer-support)
-  * [Define macros](#define-macros)
+  * [Define Macros](#define-macros)
   * [Structs](#structs)
-  * [Declare constant blocks](#declare-constant-blocks)
+  * [Constant Blocks](#constant-blocks)
   * [Variable Persistence Shorthand](#variable-persistence-shorthand)
   * [UI Arrays](#ui-arrays)
   * [Multidimensional Arrays](#multidimensional-arrays)
   * [Function for Array Concatenation](#function-for-array-concatenation)
-  * [Lists - a new array type for data](#lists---a-new-array-type-for-data)
+  * [List - New Array Type](#lists---new-array-type)
   * [Functions for Setting UI Control Properties](#functions-for-setting-ui-control-properties)
-  * [Iterate macros](#iterate-macros)
-  * [Literate macros](#literate-macros)
+  * [Iterate Macros](#iterate-macros)
+  * [Literate Macros](#literate-macros)
   * [Automatic Number Incrementer](#automatic-number-incrementer)
   * [Built-in Log File Debugging](#built-in-log-file-debugging)
 
@@ -37,7 +37,7 @@ This list isn't completely comprehensive, but it should give a good overview of 
 - define macros are solved.
 - iterate_macro and literate_macro are executed, leaving a list a macros for further down the line.
 - Regular macros are substituted (the macro body is placed wherever the macro is called).
-- All other preprocessor functions (UI arrays, lists, open size arrays, const blocks, concat, etc).
+- All other preprocessor functions (UI arrays, lists, open size arrays, constant blocks, concat, etc).
 - ... 
 - Regular declare const variables are substituted into literals (if optimise is on).
 
@@ -45,15 +45,15 @@ This list isn't completely comprehensive, but it should give a good overview of 
 ## Handy Syntax Improvements
 
 ### Comments
-New single line comments. Use `//` to start a comment, unlike the default `{}` these comments always finish at
-the end of a line. `{}` comments still work as normal. Sublime hotkey <kbd>Ctrl</kbd><kbd>/</kbd> will now use `//`, and block comment hotkey <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>/</kbd> will use `{}`.
+Use `//` to start a comment. Unlike the default `{}`, these comments always finish at
+the end of a line. `{}` comments still work as they used to. Sublime hotkey <kbd>Ctrl</kbd><kbd>/</kbd> will now use `//`, and block comment hotkey <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>/</kbd> will use `{}`.
 
-Note that you should **not** use // comments within inlined array initializers, because this will not work! In this case always use the default {} comments.
+Note that you should **not** use // comments within inline array initializers, because this will not work! In this case always use the default {} comments.
 
 There is also a new variant for block comment, `/* */`, like in C/C++.
 
 ### Number Types
-SublimeKSP offers ways to write numbers in hex and binary formats:
+SublimeKSP offers these ways to write numbers in hex and binary formats:
 ```
 declare a
 a := 0x77AAFF // sets a to 77AAFF, or 7842559
@@ -63,20 +63,20 @@ a := b1100 // LSB-left, sets a to 3
 ```
 
 ### Less constrained variable initialisation 
-You can now always assign a value to a variable on the same line you declare it, where before you could only do this with constants.
+You can now always assign a value to a variable on the same line you declare it, whereas before you could only do this with constants and integer variables initialized with literals or constants.
 ```
 declare modID := find_mod(0, "lfo")
 declare @string := "text"
 ```
 ### String array improvements
-You can now declare and initialise a string array on the same line like you would an integer array. If you just set it with 1 string all the elements will be initialised.
+You can now declare and initialize a string array on the same line, like you would an integer array. If you initialize it with one string only, the whole array will contain that same string.
 ```
 declare !textArray[2] := ("string1", "string2") 
 declare !textArray2[15] := ("initial text") // All 15 elements will be "initial text"
 ```
 ### Automatic array size
-When you declare an array and initialise its elements on the same line, it is now optional to include
-the size beforehand. You can access a constant variable for the size later on in your script with arrayName.SIZE.
+When you declare an array and initialize its elements on the same line, it is now optional to include
+the array size. You can access a constant for the size later on in your script with arrayName.SIZE.
 ```
 declare myArray[] := (79, 34, 22)
 declare !strings[] := ("s1", "s2")
@@ -120,13 +120,12 @@ end on
 ```
 
 ### Define macros
-There is a new type of preprocessor macro called the 'define' macro. Defines are a way to do text substitutions at the very beginning of the compilation process. They are completely global and can be declared anywhere. They are not part of your actual program, so it is usally best to declare them outside of any callbacks (though sometimes it can improve readablity to put them inside callbacks/functions). 
-
+There is a new type of macro called the 'define' macro. Defines are a way to do text substitutions at the very beginning of the compilation process. They are completely global and can be declared anywhere. They are not a part of your actual program, so it is usally best to declare them outside of any callbacks (though sometimes it can improve readablity to put them inside callbacks/functions). 
 
 Some important things to note about defines:
-- Defines will substitute anything - variable names, Kontakt functions, etc. Because of this it is very important to use unique names for them. Using capital letters for the name might be a good idea.
-- They are just text substitutions, they have no concept of the script's structure. If you create a define in a regular macro (or any location), it will still exist regardless of whether the macro is called or not.
-- If you assign a maths expression to a define, wrap it in brackets. Defines will try and evaluate any maths expressions, however if for example the expression contains a declare const it will not be able to, therefore brackets are needed in order to behave correctly.
+- Defines will substitute anything - variable names, Kontakt functions, etc. Because of this, it is very important to use unique names for them. Using capital letters for the name might be a good idea.
+- They are just simple text substitutions, they have no concept of the script's structure. If you create a define in a regular macro (or any location), it will still exist regardless of whether the macro is called or not.
+- If you assign a math expression to a define, wrap it in brackets. Defines will try and evaluate any math expressions, however if i.e. the expression contains a `declare const` it will not be able to, therefore brackets are needed in order for it to behave correctly.
 - Don't use symbol prefixes for defines `!%$@`.
 ```
 define NUM := 20
@@ -139,17 +138,16 @@ on init
     message(FUNC(1, 2) * FUNC(3, 4)) // message((1 + 2) * (3 + 4))
     declare ui_menu MENU_NAME(sound) // declare ui_menu soundMenu
 end on
-
 ```
-Note: previous versions of the compiler required # symbols around the define value for when you want to do a literal text substitution, this is now handled automatically. Also in the past there was a variant of define called define literals, which was used to list a set of comma separated strings.
+
 
 ### Structs
-Structs are a data structure for variables in Kontakt. They are used to group together a set of similar variables. While not as fully featured as the structs you might find in other programming languages, they are useful nonetheless. They can be considered to be instances of families (families are a already part of the language), rather than fully fledged structures. First, a struct is declared by using a struct block that starts with `struct <name>` and ends with `end on`. Inside this block are variable declarations (and nothing else). Once this struct is created, instances of it can be declared in your script using the following syntax: `declare &<StructName> <nameOfInstance>`, where StructName is the name of the struct, and name of instance is the name of the instance. The ampersand symbol is required to help the compile out with finding the struct type. Structs can also be declared as arrays or multidimensional arrays: `declare &<StructName> <nameOfInstance>[20]`. Structs can also have other structs as members, simply declare another struct inside the declaration block. The members of the struct are accessed with the dot operator, similarly to a family. If the struct has other structs as members then these will be accessed with another dot operator, and so on.
+Structs are a data structure for variables in Kontakt. They are used to group together a set of similar variables. While not as fully featured as structs you might find in other programming languages, they are useful nonetheless. They can be considered to be instances of families (families are already a part of SublimeKSP), rather than fully fledged structures. First, a struct is declared by using a struct block that starts with `struct <name>` and ends with `end struct`. Inside this block are variable declarations, and nothing else. Once this struct is created, instances of it can be declared in your script using the following syntax: `declare &<StructName> <nameOfInstance>`, where StructName is the name of the struct, and name of instance is the name of the instance. The `&` symbol is required to help the compiler out with finding the struct type. Structs can also be declared as arrays or multidimensional arrays: `declare &<StructName> <nameOfInstance>[20]`. Structs can also have other structs as members, simply declare another struct inside the declaration block. Members of the struct are accessed with the dot operator, similarly to a family. If the struct has other structs as members then these will be accessed with another dot operator, and so on.
 
 Notes:
 - Arrays or multidimensional arrays of structs will have .SIZE constants generated. 
-- As explained in the multidimensional(M.D.) and UI array sections, the raw single dimension version of an array can 
-be accessed by prefixing the name with an underscore. For arrays of structs, the underscore of any members that are M.D. will have the underscore at the beginning of the whole name, not just that dot separated section.
+- As explained in the multidimensional and UI array sections, the raw single dimension version of an array can 
+be accessed by prefixing the name with an underscore. For arrays of structs, the underscore of any members that are multidimensional will have the underscore at the beginning of the whole name, not just that dot-separated section.
 - It is possible to declare an instance of a struct in a function.
 ```
 struct MyStruct
@@ -193,17 +191,17 @@ end on
 ```
 
 Limitations:
-- You cannot initialise a struct member with a function, for example the following is not allowed: 
+- You cannot initialize a struct member with a function, for example the following is not allowed: 
 `declare var := find_zone("zone")`. However these are fine: `declare num := ENGINE_PAR_VOLUME` or `declare @text := "blah"`
-- You cannot use the struct instance name in any operations, everything must be done by accessing the members. For example you could not just try and assign one struct instance to another, each member will have to be assigned individually. (You could create functions that add all struct members if you wanted to.)
+- You cannot use the struct instance name in any operations, everything must be done by accessing the members. For example, you cannot try and assign one struct instance to another, each member will have to be assigned individually. (You could create functions that add all struct members if you wanted to.)
 - You cannot make a struct persistent, but this can be done individually on the members.
-- Array struct members cannot be initialised with a list: `declare array[3] := (2, 3, 4)` is not allowed. However arrays can be initialised to a single value: `declare array[3] := (2)`
+- Array struct members cannot be initialized with a list: `declare array[3] := (2, 3, 4)` is not allowed. However, arrays can be initialised to a single value: `declare array[3] := (2)`
 - Lists as struct members will only work for single instances of structs (not arrays).
-- You cannot make arrays of structs which have declare consts.
+- You cannot make arrays of structs which have declare constants.
 
 
-### Declare constant blocks
-New constant integer blocks. You can create a set of constant integers in a block. The value of the constants can optionally be automatic, by default the first is 0 and each one after is the previous + 1. There is also an integer array generated, though as usual if you do not use it, the compiler will omit it when 'Optimise compiled code' is on.
+### Constant blocks
+You can create a set of integer constants in a block. The value of the constants can optionally be automatic, whereas by default the first is 0 and each one after is incremented. There is also an integer array generated, though as usual if you do not use it, the compiler will omit it when 'Optimise compiled code' is on.
 ```
 const colours
     WHITE := 9FFFFFFh
@@ -212,23 +210,26 @@ const colours
     GREEN := 900FF00h
     BLUE  := 90000FFh
 end const
+
 message(colours.SIZE) // How many elements are in colours.
 message(colours.BLACK)
 message(colours[0]) 
 
 const types
-    SEQUENCER // Auto generated to equal 0
-    LFO       // Auto generated to equal 1
-    GRID      // Auto generated to equal 2
+    SEQUENCER // Auto-generated 0
+    LFO       // Auto-generated 1
+    GRID      // Auto-generated 2
 end const
+
 declare read ui_slider slider(0, types.SIZE - 1)
+
 if slider = types.SEQUENCER
     message(slider)
 end if
 ```
 
 ### Variable Persistence Shorthand
-There are 3 keywords that can be used when declaring a variable as a handy way of setting the persistence.
+There are three new keywords that can be used when declaring a variable as a handy way of setting the persistence.
 
 The first is `pers` which would be the same as writing make_persistent() in the next line.
 The second is `read` which is the same as writing make_persistent() and then read_persistent_var() in the next lines.
@@ -241,11 +242,10 @@ declare read ui_slider sliders[20] (0, 100)
 declare instpers selected_tab
 ```
 
-
-
 ### UI Arrays
-Declare arrays of UI controls. Use square brackets to state the number of elements. Regular const cannot be used here, only the new define constant or a literal. For ui_tables the first square bracket is for the number of elements in the array, the second for the number of columns. The UI ID of each can be accessed with (using 0 as an
-example) arrayName[0], or if you need the actual variable names it's arrayName0. UI arrays can also be multidimensional (see section below), in this case to access the raw variable names or the single dimension version you must prefix the name with an underscore. Note there is no .SIZE constants generated for a multi-dim UI array. The UI callbacks for a UI array can all be easily generated with a macro (see iterate_macro() section).
+Declare arrays of UI controls. Use square brackets to state the number of elements. Regular constants cannot be used here, only the new define constants or a literal are valid. For ui_tables the first square bracket is for the number of elements in the array, the second for the number of columns. The UI ID of each can be accessed with arrayName[0], or if you need the actual variable names, it's arrayName0 (using 0 as an
+example here). UI arrays can also be multidimensional (see section below). In this case, to access the raw variable names or the single dimension version, you must prefix the name with an underscore. Note that there are no .SIZE constants generated for a multidimensional UI array. UI callbacks for a UI array can all be easily generated with a macro (see iterate_macro() section).
+
 ```
 define NUM_CONTROLS := 40
 declare pers ui_slider volumeSliders[NUM_CONTROLS] (0, 100)
@@ -257,6 +257,7 @@ _switches0 -> value := 1 // Access the variable name of a multi-dim UI array wit
 ```
 define NUM_LAYERS := 4
 define NUM_CONTROLS := 4
+
 on init
     // Create all of the UI in one command. The total number of controls created 
     // is simply equal to NUM_LAYERS * NUM_CONTROLS.
@@ -269,6 +270,7 @@ on init
         end for
     end for
 end on
+
 function hideAllSliders()
     // Here is an example of how you might want to use the single dimension version
     // to effect all the sliders at once.
@@ -276,16 +278,19 @@ function hideAllSliders()
         _sliders[i] -> hide := HIDE_WHOLE_CONTROL
     end for
 end function
+
 macro sliderCallbacks(#n#)
     on ui_control(_sliders#n#) // The single dimension version has an underscore.
         message(_sliders#n#)
     end on
 end macro
+
 iterate_macro(sliderCallbacks) := 0 to NUM_LAYERS * NUM_CONTROLS - 1 
 ```
 
 ### Multidimensional Arrays
-You can now create arrays with multiple dimensions. These can be either integers, strings or ui_controls. They will work with instpers/pers/read keywords. Behind the scenes, these arrays work by declaring a regular single dimension array and a property with get/set functions. If you want to access the raw single dimension array, it is the same name as the multidimensional version except prefixed with an underscore: `_array[0]`. Each array also has built-in constants for the number of elements in each dimension. They follow this pattern: `<array-name>.SIZE_D1` or `<array-name>.SIZE_D2`, etc. You can initialise a multidimensional array, this works in the same way you would initialise a single dimension array regardless of the number of dimsions.
+You can now create arrays with multiple dimensions. These can be either integers, strings or ui_controls. They will work with instpers/pers/read keywords. Behind the scenes, these arrays work by declaring a regular array and a property with get/set functions. If you want to access the raw array, it is the same name as the multidimensional version prefixed with an underscore: `_array[0]`. Each array also has built-in constants for the number of elements in each dimension. They follow this pattern: `<array-name>.SIZE_D1` or `<array-name>.SIZE_D2`, etc. You can initialize a multidimensional array, this works in the same way as you would initialize a regular array, regardless of the number of dimensions.
+
 ```
 declare array[2, 3] := (1, 4, 6, 3, 7, 7) // 2D array with its 6 elements initialised.
 array[0, 1] := 100
@@ -297,7 +302,8 @@ declare !text[2, 2, 2] := ("text") // 3D array, all elements initialised to "tex
 ```
 
 ### Function for Array Concatenation
-New function for concatenating any number of (single dimension) arrays into one. When used in a declare statement, you can declare an array with an open size `[]` and then assign it a value using the concat function. The array size will be automatically calculated to equal the sum of the array sizes of the concatenated arrays. The concat function can also be used anywhere else in your code, just make sure the array is large enough, otherwise you will get an error in Kontakt. The concat function can take one or more parameters, the order in which you list them is the order in which the array will contain the values. If you just have 1 parameter in the concat function it essentially makes one array equal to the other.
+There is a new function for concatenating any number of (regular, not multidimensional) arrays into one. When used in a declare statement, you can declare an array with an open size (`[]`) and then assign it a value using the `concat` function. The array size will be automatically calculated to equal the sum of the array sizes of the concatenated arrays. The `concat` function can also be used anywhere else in your code, just make sure the array is large enough, otherwise you will get an error in Kontakt. The `concat` function can take one or more parameters, the order in which you list them is the order in which the array will contain the values. If you just have one parameter in the `concat` function, it essentially makes one array equal to the other.
+
 ```
 on init
     declare data1[] := (20, 30, 40, 60)
@@ -310,28 +316,33 @@ on init
     declare ui_table myTable[NUM_TABLE_COLUMNS] (2, 2, 1000)
     declare tableData[NUM_TABLE_COLUMNS]
 end on
+
 on ui_control(myTable)
     tableData := concat(myTable)
 end on
 ```
 
-### Lists - a new array type for data
-New array type called a list. Lists are a simple construct that allow you to append values to the end without having to specify the element index. Once declared, use the list_add() command to add values. They can only be used in the init callback and not in loops or 'if' statements. There is a constant for the size generated listName.SIZE.
+### List - New Array Type
+Lists are a simple construct that allow you to append values to the end without having to specify the element index. Once declared, use the `list_add()` command to add values. They can only be used in the init callback, but not in loops or `if` statements. There is a constant for the size generated: `listName.SIZE`.
+
 ```
 declare list controlIds[]
 list_add(controlIds, get_ui_id(slider0))
 list_add(controlIds, get_ui_id(slider1))
 ```
 
-Instead of using a whole load of list_add() commands, you can declare a list and assign it a set of values in a code block. There is also a constant variable for the list size generated. You cannot use the pers or read keywords for the list block.
+Instead of using a whole load of list_add() commands, you can declare a list and assign it a set of values in a code block. There is also a constant variable for the list size generated. You cannot use `instpers`, `pers` or `read` keywords for the list block.
+
 ```
 list !menuItemText[]
     "Oscillator"
     "Filter"  
     "LFO"
 end list
+
 message(menuItemText[0])
 message(menuItemText.SIZE)
+
 list myList[]
     99
     24
@@ -341,7 +352,8 @@ list myList[]
 end list
 ```
 
-You can also create a list of lists or sometimes called jagged arrays. This is a 2 dimensional version of the list array type, in which you can add single dimension arrays (or regular variables) to the list as elements. The syntax is similar to regular lists, except you are required to leave open brackets with a comma in them `[,]`. You can then access the data in the regular 2D array fashion `arrayName[0, 2]`. And also like the regular type of multidimensional arrays, if you need to access the raw single dimension version you can prefix the name with an underscore. Because the size of each element can be different, it is important to be careful that you are accessing the correct elements. The size of each element is stored in a special array called `arrayName.sizes`. So for example to get the size of the first element it would be `arrayName.sizes[0]`. The number of elements can be retrieved with the constant `arrayName.SIZE`, note that this is different from `num_elements(arrayName)`. Lists of lists also can be written in a list block, to denote that is a list of lists the open brackets with a comma is required. If the data can initialised on a declare array line (literals or constants), you can also just list raw data separated by commas in the list block.
+You can also create a list of lists (sometimes called jagged arrays). This is a 2D version of the list array type, in which you can add single dimension arrays (or regular variables) to the list as elements. The syntax is similar to regular lists, except you are required to leave open brackets with a comma in them `[,]`. You can then access the data in the regular 2D array fashion `arrayName[0, 2]`. Also, like with regular multidimensional arrays, if you need to access the raw single dimension version, you can prefix the name with an underscore. Because the size of each element can be different, it is important to be careful that you are accessing the correct elements. The size of each element is stored in a special array called `arrayName.sizes`. So, for example, to get the size of the first element it would be `arrayName.sizes[0]`. The number of elements can be retrieved with the constant `arrayName.SIZE`. Note that this is different from `num_elements(arrayName)`. Lists of lists also can be written in a list block, to denote that it is a list of lists, open brackets with a comma are required. If the data can initialized on a declare array line (literals or constants), you can also just list raw data separated by commas in the list block.
+
 ```
 on init
     declare filterParams [] := (ENGINE_PAR_CUTOFF, ENGINE_PAR_RESONANCE)
@@ -354,6 +366,7 @@ on init
     list_add(engineParams, reverbParams)
     list_add(engineParams, delayParams)
     list_add(engineParams, wetParam)
+
     message(engineParams.SIZE)
     message(engineParams[1, 1]) // Equal to ENGINE_PAR_RV_DAMPING.
 
@@ -392,7 +405,8 @@ The data in the above section could be shortened by using list blocks.
 ```
 
 ### Functions for Setting UI Control Properties
-These commands take an optional number of arguments so you do not bloat the compiled code unnecessarily. There is a command for each UI type, they have been chosen to set the most commonly used properties of each type. There is also a command called set_bounds(x, y, width, height) that works for any UI type. Below is a list of all the commands and the arguments that each will take. The first argument is the control you wish to use, it can either be the literal name of the UI variable or its UI ID.
+These commands take an optional number of arguments so that the compiled code doesn't get unnecessarily bloated. There is a command for each UI control type, they have been chosen to set the most commonly used properties of each type. There is also a command called set_bounds(x, y, width, height) that works with any UI control type. Below is a list of all the commands and the arguments that each will take. The first argument is the control you want to use, it can either be the literal name of the UI variable or its UI ID.
+
 ```
 set_bounds(control, x, y, width, height)
 set_slider_properties(slider, default, picture, mouse_behaviour)
@@ -423,25 +437,31 @@ end for
 ```
 
 ### Iterate Macros
-New command for iterating a macro in a similar way to a 'for' loop. This primarily useful in situations where Kontakt forces you to use a UI variable name instead of a UI ID number. First create a macro with 1 argument of integer type. Then use the iterate_macro() command somewhere in your code to execute the macro a given number of times. The number of times is set in the same way a 'for' loop works.
+New command for iterating a macro in a similar way to a `for` loop. This is primarily useful in situations where Kontakt forces you to use a UI variable name instead of a UI ID number. First create a macro with one integer argument. Then use `iterate_macro()` command somewhere in your code to execute the macro a given number of times. The number of times is set in the same way a 'for' loop works.
+
 ```
 define NUM_MENUS := 5
+
 on init
     declare pers ui_menu menus[NUM_MENUS]
     macro addMenuItems(#n#)
         add_menu_item(menus#n#, "Item1", 0)
     end macro
+
     iterate_macro(addMenuItems) := 0 to NUM_MENUS - 1
 end on 
+
 macro macroCallbacks(#n#)
     on ui_control(menus#n#)
         message(menus#n#)
     end on
 end macro
+
 iterate_macro(macroCallbacks) := 0 to NUM_MENUS - 1
 ```
 
-There is a also short way of iterating a one line macro. Simply put the line you wish to repeat in the brackets of the iterate_macro() command, and use the token #n# to show the places that you want numbers to be substituted. At least 1 #n# token must be found to use this functionality.
+There is a also short way of iterating a one line macro. Simply put the line you wish to repeat in the brackets of the iterate_macro() command, and use token #n# to show the places where you want numbers to be substituted. At least one such token must be found to use this functionality.
+
 ```
 define NUM_MENUS := 20
 declare ui_menu menus[NUM_MENUS]
@@ -449,59 +469,71 @@ iterate_macro(add_menu_item(menus#n#, "Item", 0)) := 0 to NUM_MENUS - 1
 ```
 
 ### Literate Macros
-There is a related function to `iterate_macro()` called `literate_macro()` which instead of numbers iterates with a list of literal strings. These literal strings are used by the function to call a macro multiple times, each time using a different string as the argument. In similar fashion to the iterate_macro() function, you first need to create a macro with 1 argument, but this time the argument is any text replacement. The function expects a list of comma separated strings, it is often useful to define this beforehand. This function also has a shorthand for one line macros, this time using #l# as the token instead of #n#.
+There is a related function to `iterate_macro()` called `literate_macro()` which iterates with a list of literal strings instead of with numbers. These literal strings are used by the function to call a macro multiple times, every time using a different string as the argument. In similar fashion to the `iterate_macro()` function, you first need to create a macro with one argument, but this time the argument is text replacement. The function expects a list of comma -separated strings - it is often useful to define this beforehand. This function also has a shorthand for one line macros, this time using #l# as the token instead of #n#.
+
 ```
 define SLIDER_NAMES := volume, pan, tune
+
 on init
     literate_macro(declare ui_slider #l#_slider (0, 100)) on SLIDER_NAMES
     literate_macro(message(#l#)) on "s1", "s2", "s3"
 end on
+
 macro sliderCallbacks(#name#)
     on ui_control(#name#_slider)
         message(#name#_slider)
     end on
 end macro
+
 literate_macro(sliderCallbacks) on SLIDER_NAMES
 ```
 
 ### Automatic Number Incrementer
-Built-in text replacement macro for incrementing a number over lines of code. Each new line the macro will be a incremented by an amount specified. The syntax to start the incrementer is `START_INC(text, startNum, stepNum)`. You can then end the incrementer with `END_INC`. The incrementer is substituted after the normal macros are made, this makes it slightly more powerful than just a list of numbers in the source.
+There is now a built-in text replacement macro for incrementing a number over lines of code. Each new line the macro will be incremented by an amount specified. The syntax to start the incrementer is `START_INC(text, startNum, stepNum)`. You can then end the incrementer with `END_INC`. The incrementer is substituted after normal macros are made, this makes it slightly more powerful than just a list of numbers in the source.
+
 ```
 on init
     START_INC(N, 0, 1)
     message(N)     // message(0)
     message(N & N) // message(1 & 1)
     END_INC
+
     f()
     declare list !menuItems[]
+
     START_INC(N, 0, 1)
     CreateMenuItem(LFO, "LFO")
     CreateMenuItem(ENV, "Envelope")
     CreateMenuItem(CC , "CC Num")
     END_INC
 end on
+
 function f()
     START_INC(N, -2, -1)
     message(N) // message(-2)
     message(N) // message(-3)
     END_INC
 end function
+
 macro CreateMenuItem(ID, text)
     declare const ID := N
     list_add(menuItems, text)
 end macro
 ```
+
 ### Built-in Log File Debugging
-New debugging functionality. Built into the compiler is a bit of script that is activated with the command `activate_logger(directory)` in the init callback of your main script (not an imported one).  The directory is the absolute file path of file where you wish to log messages to, for example `activate_logger("C:/logFile.nka")`. When activated, you can use the function `print()` to print massages to the .nka file. If you remove the `activate_logger()` line, the program will also remove any `print()` lines. This means you can easily switch between debugging mode or not, and leave no footprint when it's inactive. Behind the scenes, the compiler makes use of the persistence_changed callback. Therefore you can only use this command in Kontakt v5.5 or above. The logger is an .nka file that can be read by a text editor. If you are using windows 10 this application can be used : https://github.com/SamWindell/LogFileReader.
+Built into the compiler is a script that is activated with `activate_logger(<path>)` command in the init callback of your main script (not an imported one). `<path>` is an absolute file path of the file where you wish to log messages to, for example `activate_logger("C:\logFile.nka")`. When activated, you can use the `print()` function to print messages to the .nka file. If you remove the `activate_logger()` line, the compiler will also remove any `print()` lines. This means that you can easily toggle the debugging mode on or off, and leave no footprint when it's inactive. Behind the scenes, the compiler makes use of the persistence_changed callback, therefore you can only use this command in Kontakt v5.4 or above. The logger is an .nka file that can be read by a text editor. If you are using Windows 10, this application can be used: https://github.com/SamWindell/LogFileReader.
+
 ```
 on init
     activate_logger("C:/Users/Sam/Desktop/Log File.nka")
     print("Logger has begun!")
     declare ui_switch mySwitch
 end on
+
 on ui_control(mySwitch)
     print("Switch pressed, value: " & mySwitch)
 end on
 ```
-In the example above if you were to just comment out the activate_logger() line, the script would compile fine. The logger is not active, therefore the print functions will be automatically omitted, leaving zero bloat in the output code. Have a look at the file logger.py if you would like to see how it works. The logger will trigger the async callback everytime you use print() therefore there is a variable `LOGGER_ASYNC_ID` that you can use to filter out the logger messages in the async callback.
 
+In the example above if you were to just comment out the `activate_logger()` line, the script would compile fine. The logger is not active, therefore the `print()` functions will be automatically omitted, leaving no bloat in the compiled code. Have a look at the file logger.py in the compiler source if you would like to see how it works. The logger will trigger the async callback every time you use print(), so there is a variable `LOGGER_ASYNC_ID` that you can use to filter out the logger messages in the async callback.
