@@ -268,7 +268,7 @@ iterate_macro(sliderCallbacks) := 0 to NUM_LAYERS * NUM_CONTROLS - 1
 ```
 
 ### Multidimensional Arrays
-You can now create arrays with multiple dimensions. These can be either integers, strings or ui_controls. They will work with the pers/read keyword. Behind the scenes, these arrays work by declaring a regular single dimension array and a property with get/set functions. If you want to access the raw single dimension array, it is the same name as the multidimensional version except prefixed with an underscore: `_array[0]`. Each array also has built-in constants for the number of elements in each dimension. They follow this pattern: `<array-name>.SIZE_D1` or `<array-name>.SIZE_D2`, etc. You can initialise a multidimensional array, this works in the same way you would initialise a single dimension array regardless of the number of dimsions.
+You can now create arrays with multiple dimensions. These can be either integers, strings or ui_controls. They will work with instpers/pers/read keywords. Behind the scenes, these arrays work by declaring a regular single dimension array and a property with get/set functions. If you want to access the raw single dimension array, it is the same name as the multidimensional version except prefixed with an underscore: `_array[0]`. Each array also has built-in constants for the number of elements in each dimension. They follow this pattern: `<array-name>.SIZE_D1` or `<array-name>.SIZE_D2`, etc. You can initialise a multidimensional array, this works in the same way you would initialise a single dimension array regardless of the number of dimsions.
 ```
 declare array[2, 3] := (1, 4, 6, 3, 7, 7) // 2D array with its 6 elements initialised.
 array[0, 1] := 100
