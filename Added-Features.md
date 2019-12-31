@@ -8,7 +8,7 @@
   * [Automatic array size](#automatic-array-size)
   * [Miscellaneous](#miscellaneous)
 - [New Features](#new-features)
-  * [Creator Tools' GUI Designer support](#creator-tools-gui-designer-support)
+  * [Creator Tools GUI Designer support](#creator-tools-gui-designer-support)
   * [Define macros](#define-macros)
   * [Structs](#structs)
   * [Declare constant blocks](#declare-constant-blocks)
@@ -103,7 +103,7 @@ __LOCALE_TIME__```
 
 ## New Features
 
-### Creator Tools' GUI Designer support
+### Creator Tools GUI Designer support
 Since Creator Tools 1.2 release that coincided with Kontakt version 6.2, Creator Tools contains a property-based GUI Designer tool to create performance views. There is a new file type to store these performance views, .nckp, which is JSON-based. SublimeKSP supports importing these .nckp files since version 1.9.0 so that the compiler can pull all UI control definitions from them, and proceed with compilation smoothly.
 
 This is achieved with a new command, `import_nckp(<path>)`. This command can be used in any callback (or even outside of them). Path can be absolute or relative. Multiple .nckp files can be imported and parsed. Note that this only parses the files, it doesn't actually load the performance views. For this, you still need to use `load_performance_view()` command (consult KSP reference).
