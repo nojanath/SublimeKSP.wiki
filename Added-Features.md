@@ -437,7 +437,7 @@ end for
 ```
 
 ### Iterate Macros
-New command for iterating a macro in a similar way to a `for` loop. This is primarily useful in situations where Kontakt forces you to use a UI variable name instead of a UI ID number. First create a macro with one integer argument. Then use `iterate_macro()` command somewhere in your code to execute the macro a given number of times. The number of times is set in the same way a 'for' loop works.
+New command for iterating a macro in a similar way to a `for` loop. This is primarily useful in situations where Kontakt forces you to use a UI variable name instead of a UI ID number. First create a macro with one integer argument. Then use `iterate_macro()` command somewhere in your code to execute the macro a given number of times. The number of times is set in the same way a 'for' loop works. Note that if you set the range for iterating the macro in an invalid way (for example, minimum value is larger than maximum value), the macro simply won't be iterated at all!
 
 ```
 define NUM_MENUS := 5
