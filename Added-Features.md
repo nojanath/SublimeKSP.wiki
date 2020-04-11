@@ -394,7 +394,7 @@ The data in the above section could be shortened by using list blocks.
         wetParam
     end list
 
-    // Or even shorter, the values can be comma separated on new lines.
+    // Or even shorter, the values can be comma-separated on new lines.
     list engineParams3[,]
         ENGINE_PAR_CUTOFF, ENGINE_PAR_RESONANCE
         ENGINE_PAR_RV_SIZE, ENGINE_PAR_RV_DAMPING, ENGINE_PAR_RV_COLOUR
@@ -469,7 +469,7 @@ iterate_macro(add_menu_item(menus#n#, "Item", 0)) := 0 to NUM_MENUS - 1
 ```
 
 ### Literate Macros
-There is a related function to `iterate_macro()` called `literate_macro()` which iterates with a list of literal strings instead of with numbers. These literal strings are used by the function to call a macro multiple times, every time using a different string as the argument. In similar fashion to the `iterate_macro()` function, you first need to create a macro with one argument, but this time the argument is text replacement. The function expects a list of comma -separated strings - it is often useful to define this beforehand. This function also has a shorthand for one line macros, this time using #l# as the token instead of #n#.
+There is a related function to `iterate_macro()` called `literate_macro()` which iterates with a list of literal strings instead of with numbers. These literal strings are used by the function to call a macro multiple times, every time using a different string as the argument. In similar fashion to the `iterate_macro()` function, you first need to create a macro with one argument, but this time the argument is text replacement. The function expects a list of comma-separated strings - it is often useful to define this beforehand. This function also has a shorthand for one line macros, this time using #l# as the token instead of #n#.
 
 ```
 define SLIDER_NAMES := volume, pan, tune
