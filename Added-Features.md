@@ -13,8 +13,8 @@
   * [Structs](#structs)
   * [Constant blocks](#constant-blocks)
   * [Variable Persistence Shorthand](#variable-persistence-shorthand)
-  * [UI Arrays](#ui-arrays)
   * [Multidimensional Arrays](#multidimensional-arrays)
+  * [UI Arrays](#ui-arrays)
   * [Function for Array Concatenation](#function-for-array-concatenation)
   * [List - New Array Type](#list---new-array-type)
   * [Functions for Setting UI Control Properties](#functions-for-setting-ui-control-properties)
@@ -25,7 +25,7 @@
 
 ## New Extended Syntax
 
-Added to the compiler are a set of new functions that making programming in Kontakt script easier. These functions are part of the preprocessor, which occurs near the beginning of the compiling process. Syntax highlighting for these new commands has been included. These new additions will not negatively affect any of your current scripts. It is highly recommended that the 'Optimize compliled code' compiler option is turned on! It is also recommended that you only use the variable prefixes `!%$@` when you have to.
+A set of new functions that make programming in KSP easier have been added to the compiler. These functions are part of the preprocessor, which occurs near the beginning of the compiling process. Syntax highlighting for these new commands has been included. These new additions will not negatively affect any of your current scripts. It is highly recommended that the 'Optimize compliled code' compiler option is turned on! It is also recommended that you only use the variable prefixes `!%$@` when you have to.
 
 ### Processing order of the preprocessor 
 This list isn't completely comprehensive, but it should give a good overview of the order in which the preprocessor performs it's functions. It is perhaps useful to have this knowledge so macros can be better utilised.
@@ -35,20 +35,20 @@ This list isn't completely comprehensive, but it should give a good overview of 
 - Lines with continuation ellipsis `...` are joined together.
 - Code with `USE_CODE_IF/IF_NOT` is appropriately removed.
 - define macros are solved.
-- iterate_macro and literate_macro are executed, leaving a list a macros for further down the line.
+- iterate_macro and literate_macro are executed, leaving a list of macros for further down the line.
 - Regular macros are substituted (the macro body is placed wherever the macro is called).
 - All other preprocessor functions (UI arrays, lists, open size arrays, constant blocks, concat, etc).
 - ... 
-- Regular declare const variables are substituted into literals (if optimise is on).
+- Regular declare const variables are substituted into literals (if 'Optimize compliled code' is enabled).
 
 
 ## Handy Syntax Improvements
 
 ### Comments
-Use `//` to start a comment. Unlike the default `{}`, these comments always finish at
+Use `//` to start a comment. Unlike the default `{}` comments, these comments always finish at
 the end of a line. `{}` comments still work as they used to. Sublime hotkey <kbd>Ctrl</kbd><kbd>/</kbd> will now use `//`, and block comment hotkey <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>/</kbd> will use `{}`.
 
-Note that you should **not** use // comments within inline array initializers, because this will not work! In this case always use the default {} comments.
+Note that you should **not** use // comments within inlined array initializers, because they will not work! In this case always use the default {} comments.
 
 There is also a new variant for block comment, `/* */`, like in C/C++.
 
@@ -106,7 +106,7 @@ __LOCALE_TIME__
 ## New Features
 
 ### Creator Tools GUI Designer support
-Since Creator Tools 1.2 release that coincided with Kontakt version 6.2, Creator Tools contains a property-based GUI Designer tool to create performance views. There is a new file type to store these performance views, .nckp, which is JSON-based. SublimeKSP supports importing these .nckp files since version 1.9.0 so that the compiler can pull all UI control definitions from them, and proceed with compilation smoothly.
+Since Creator Tools 1.2 release that coincided with Kontakt version 6.2, Creator Tools contains a property-based GUI Designer tool to create performance views. There is a new file type to store these performance views, .nckp, which is JSON-based. SublimeKSP supports importing these .nckp files since version 1.9.0, so that the compiler can pull all UI control definitions from them, and proceed with compilation smoothly.
 
 This is achieved with a new command, `import_nckp(<path>)`. This command can be used in any callback (or even outside of them). Path can be absolute or relative. Multiple .nckp files can be imported and parsed. Note that this only parses the files, it doesn't actually load the performance views. For this, you still need to use `load_performance_view()` command (consult KSP reference).
 
@@ -120,7 +120,7 @@ end on
 ```
 
 ### Define macros
-There is a new type of macro called the 'define' macro. Defines are a way to do text substitutions at the very beginning of the compilation process. They are completely global and can be declared anywhere. They are not a part of your actual program, so it is usally best to declare them outside of any callbacks (though sometimes it can improve readablity to put them inside callbacks/functions). 
+There is a new macro type called the 'define' macro. Defines are a way to do text substitutions at the very beginning of the compilation process. They are completely global and can be declared anywhere. They are not a part of your actual program, so it is usally best to declare them outside of any callbacks (though sometimes it can improve readablity to put them inside callbacks/functions). 
 
 Some important things to note about defines:
 - Defines will substitute anything - variable names, Kontakt functions, etc. Because of this, it is very important to use unique names for them. Using capital letters for the name might be a good idea.
@@ -133,6 +133,7 @@ define VALUE := (20 / 3)
 define STRING := "text"
 define FUNC(a, b) := (a + b)
 define MENU_NAME(#name#) := #name#Menu
+
 on init
     message(NUM) // message(20)
     message(FUNC(1, 2) * FUNC(3, 4)) // message((1 + 2) * (3 + 4))
@@ -140,13 +141,12 @@ on init
 end on
 ```
 
-
 ### Structs
-Structs are a data structure for variables in Kontakt. They are used to group together a set of similar variables. While not as fully featured as structs you might find in other programming languages, they are useful nonetheless. They can be considered to be instances of families (families are already a part of SublimeKSP), rather than fully fledged structures. First, a struct is declared by using a struct block that starts with `struct <name>` and ends with `end struct`. Inside this block are variable declarations, and nothing else. Once this struct is created, instances of it can be declared in your script using the following syntax: `declare &<StructName> <nameOfInstance>`, where StructName is the name of the struct, and name of instance is the name of the instance. The `&` symbol is required to help the compiler out with finding the struct type. Structs can also be declared as arrays or multidimensional arrays: `declare &<StructName> <nameOfInstance>[20]`. Structs can also have other structs as members, simply declare another struct inside the declaration block. Members of the struct are accessed with the dot operator, similarly to a family. If the struct has other structs as members then these will be accessed with another dot operator, and so on.
+Structs are a data structure for variables in Kontakt. They are used to group together a set of similar variables. While not as fully featured as structs you might find in other programming languages, they are useful nonetheless. They can be considered to be instances of families (families are already a part of SublimeKSP), rather than fully fledged structures. First, a struct is declared by using a struct block that starts with `struct <name>` and ends with `end struct`. Inside this block are variable declarations, and nothing else. Once this struct is created, instances of it can be declared in your script using the following syntax: `declare &<StructName> <nameOfInstance>`, where `<StructName>` is the name of the struct, and `<nameOfInstance>` is the name of the instance. The `&` symbol is required for the compiler to know that it's dealing with a data structure. Structs can also be declared as arrays or multidimensional arrays: `declare &<StructName> <nameOfInstance>[20]`. Structs can also have other structs as members, simply declare another struct inside the declaration block. Members of the struct are accessed with the dot operator, similarly to families. If the struct has other structs as members then these will be accessed with another dot operator, and so on.
 
 Notes:
 - Arrays or multidimensional arrays of structs will have .SIZE constants generated. 
-- As explained in the multidimensional and UI array sections, the raw single dimension version of an array can 
+- As explained in the [Multidimensional Arrays](#multidimensional-arrays) and [UI Arrays](#ui-arrays) sections, the raw single dimension version of an array can 
 be accessed by prefixing the name with an underscore. For arrays of structs, the underscore of any members that are multidimensional will have the underscore at the beginning of the whole name, not just that dot-separated section.
 - It is possible to declare an instance of a struct in a function.
 ```
@@ -185,13 +185,13 @@ end on
 
 // Because ui_control callback does not accept UI IDs, we must access the raw version of the switch by using the underscore.
 // Note the position of the underscore - at the front of the whole name, not just the switch section.
-on ui_control(singleArray.switch0)
+on ui_control(_singleArray.switch0)
     message("switch")
 end on
 ```
 
 Limitations:
-- You cannot initialize a struct member with a function, for example the following is not allowed: 
+- You cannot initialize a struct member with a function, for example: 
 `declare var := find_zone("zone")`. However these are fine: `declare num := ENGINE_PAR_VOLUME` or `declare @text := "blah"`
 - You cannot use the struct instance name in any operations, everything must be done by accessing the members. For example, you cannot try and assign one struct instance to another, each member will have to be assigned individually. (You could create functions that add all struct members if you wanted to.)
 - You cannot make a struct persistent, but this can be done individually on the members.
@@ -199,9 +199,9 @@ Limitations:
 - Lists as struct members will only work for single instances of structs (not arrays).
 - You cannot make arrays of structs which have declare constants.
 
-
 ### Constant blocks
-You can create a set of integer constants in a block. The value of the constants can optionally be automatic, whereas by default the first is 0 and each one after is incremented. There is also an integer array generated, though as usual if you do not use it, the compiler will omit it when 'Optimise compiled code' is on.
+You can create a set of integer constants in a block. The value of the constants can optionally be automatic, whereas by default the first is 0 and each one after is incremented. There is also an integer array generated, though as usual if you do not use it, the compiler will omit it when 'Optimize compiled code' is enabled.
+
 ```
 const colours
     WHITE := 9FFFFFFh
@@ -232,8 +232,9 @@ end if
 There are three new keywords that can be used when declaring a variable as a handy way of setting the persistence.
 
 The first is `pers` which would be the same as writing make_persistent() in the next line.
-The second is `read` which is the same as writing make_persistent() and then read_persistent_var() in the next lines.
+The second is `read` which is the same as writing make_persistent() and then read_persistent_var() in the next two lines.
 The third is `instpers` which is the same as writing make_instr_persistent() in the next line.
+
 ```
 declare pers variable
 declare pers array[10]
@@ -242,9 +243,22 @@ declare read ui_slider sliders[20] (0, 100)
 declare instpers selected_tab
 ```
 
+### Multidimensional Arrays
+You can now create arrays with multiple dimensions. These can be either integers, strings or ui_controls. They will work with instpers/pers/read keywords. Behind the scenes, these arrays work by declaring a regular array and a property with get/set functions. If you want to access the raw array, it is the same name as the multidimensional version prefixed with an underscore: `_array[0]`. Each array also has built-in constants for the number of elements in each dimension. They follow this pattern: `<array-name>.SIZE_D1` or `<array-name>.SIZE_D2`, etc. You can initialize a multidimensional array, this works in the same way as you would initialize a regular array, regardless of the number of dimensions.
+
+```
+declare array[2, 3] := (1, 4, 6, 3, 7, 7) // 2D array with its 6 elements initialised.
+array[0, 1] := 100
+message(array[0, 1])
+message(array.SIZE_D1)
+load_array(_array, 1) // When accessing the array as a whole, we use the underscored version
+declare ui_slider sliders[2, 3] (1, 100) // A 2D array of sliders
+declare !text[2, 2, 2] := ("text") // 3D array, all elements initialised to "text"
+```
+
 ### UI Arrays
-Declare arrays of UI controls. Use square brackets to state the number of elements. Regular constants cannot be used here, only the new define constants or a literal are valid. For ui_tables the first square bracket is for the number of elements in the array, the second for the number of columns. The UI ID of each can be accessed with arrayName[0], or if you need the actual variable names, it's arrayName0 (using 0 as an
-example here). UI arrays can also be multidimensional (see section below). In this case, to access the raw variable names or the single dimension version, you must prefix the name with an underscore. Note that there are no .SIZE constants generated for a multidimensional UI array. UI callbacks for a UI array can all be easily generated with a macro (see iterate_macro() section).
+UI arrays are simply duplicates of the declared UI control which can be accessed through an array. Use square brackets to state the number of elements. Regular KSP constants cannot be used here, only new define constants or literal numerical values are valid. For ui_tables, the first square bracket is for the number of elements in the array, the second is for the size of the ui_table. The UI ID of each can be accessed with arrayName[0], or if you need the actual variable name, it's arrayName0 (using 0 as an
+example here). UI arrays can also be [multidimensional](#multidimensional-arrays). In this case, to access the raw variable names or the single dimension version, you must prefix the name with an underscore. Note that there are no .SIZE constants generated for a multidimensional UI array. UI callbacks for a UI array can all be easily generated with a macro (see [Iterate Macros](#iterate-macros) section).
 
 ```
 define NUM_CONTROLS := 40
@@ -286,19 +300,6 @@ macro sliderCallbacks(#n#)
 end macro
 
 iterate_macro(sliderCallbacks) := 0 to NUM_LAYERS * NUM_CONTROLS - 1 
-```
-
-### Multidimensional Arrays
-You can now create arrays with multiple dimensions. These can be either integers, strings or ui_controls. They will work with instpers/pers/read keywords. Behind the scenes, these arrays work by declaring a regular array and a property with get/set functions. If you want to access the raw array, it is the same name as the multidimensional version prefixed with an underscore: `_array[0]`. Each array also has built-in constants for the number of elements in each dimension. They follow this pattern: `<array-name>.SIZE_D1` or `<array-name>.SIZE_D2`, etc. You can initialize a multidimensional array, this works in the same way as you would initialize a regular array, regardless of the number of dimensions.
-
-```
-declare array[2, 3] := (1, 4, 6, 3, 7, 7) // 2D array with its 6 elements initialised.
-array[0, 1] := 100
-message(array[0, 1])
-message(array.SIZE_D1)
-load_array(_array, 1) // When accessing the array as a whole, we use the underscored version
-declare ui_slider sliders[2, 3] (1, 100) // A 2D array of sliders
-declare !text[2, 2, 2] := ("text") // 3D array, all elements initialised to "text"
 ```
 
 ### Function for Array Concatenation
