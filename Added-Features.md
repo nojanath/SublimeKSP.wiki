@@ -231,9 +231,9 @@ end if
 ### Variable Persistence Shorthand
 There are three new keywords that can be used when declaring a variable as a handy way of setting the persistence.
 
-The first is `pers` which would be the same as writing make_persistent() in the next line.
-The second is `read` which is the same as writing make_persistent() and then read_persistent_var() in the next two lines.
-The third is `instpers` which is the same as writing make_instr_persistent() in the next line.
+The first is `pers` which would be the same as writing `make_persistent()` in the next line.
+The second is `read` which is the same as writing `make_persistent()` and then `read_persistent_var()` in the next two lines.
+The third is `instpers` which is the same as writing `make_instr_persistent()` in the next line.
 
 ```
 declare pers variable
