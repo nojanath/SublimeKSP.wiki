@@ -469,6 +469,13 @@ declare ui_menu menus[NUM_MENUS]
 iterate_macro(add_menu_item(menus#n#, "Item", 0)) := 0 to NUM_MENUS - 1
 ```
 
+Since version 1.12.0 there is now also `iterate_post_macro()`, which is a variant of `iterate_macro()` that is executed after the compiler expands all macros. This means that we can use macro arguments instead of define constants, allowing more flexible repeatable structures. For example:
+
+```
+iterate_post_macro(declare ui_button #n#) := #start# to #end#
+```
+
+
 ### Literate Macros
 There is a related function to `iterate_macro()` called `literate_macro()` which iterates with a list of literal strings instead of with numbers. These literal strings are used by the function to call a macro multiple times, every time using a different string as the argument. In similar fashion to the `iterate_macro()` function, you first need to create a macro with one argument, but this time the argument is text replacement. The function expects a list of comma-separated strings - it is often useful to define this beforehand. This function also has a shorthand for one line macros, this time using #l# as the token instead of #n#.
 
@@ -487,6 +494,12 @@ macro sliderCallbacks(#name#)
 end macro
 
 literate_macro(sliderCallbacks) on SLIDER_NAMES
+```
+
+Since version 1.12.0 there is now also `literate_post_macro()`, which is a variant of `literate_macro()` that is executed after the compiler expands all macros. This means that we can use macro arguments instead of define constants, allowing more flexible repeatable structures. For example:
+
+```
+literate_post_macro(declare #l#) on #obj#.CONTROLS
 ```
 
 ### Automatic Number Incrementer
