@@ -1,4 +1,3 @@
-## Advanced Usage
  * To use features of SublimeKSP before official package releases, clone this repo into your `Sublime Text 3/Packages/KSP (Kontakt Script Processor)`  
  * This directory can be located in Sublime Text by selecting `Preferences > Browse Packages`  
  * Ensure that the root directory is `KSP (Kontakt Script Processor)`
