@@ -2,8 +2,6 @@ SublimeKSP is a plugin for Sublime Text 3 and 4, written by [Nils Liberg](http:/
 
 ## Resources
 
-[Installation](Installation)
-
 [Basic Usage](Basic-Usage)
 
 [Advanced Usage](Advanced-Usage)
