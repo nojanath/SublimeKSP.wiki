@@ -3,7 +3,7 @@
 - [Handy Syntax Improvements](#handy-syntax-improvements)
   * [Comments](#comments)
   * [Number Types](#number-types)
-  * [Less constrained variable initialisation](#less-constrained-variable-initialisation)
+  * [Less constrained variable initialization](#less-constrained-variable-initialization)
   * [String array improvements](#string-array-improvements)
   * [Automatic array size](#automatic-array-size)
   * [Miscellaneous](#miscellaneous)
@@ -37,8 +37,7 @@ This list isn't completely comprehensive, but it should give a good overview of 
 - define macros are solved.
 - iterate_macro and literate_macro are executed, leaving a list of macros for further down the line.
 - Regular macros are substituted (the macro body is placed wherever the macro is called).
-- All other preprocessor functions (UI arrays, lists, open size arrays, constant blocks, concat, etc).
-- ... 
+- All other preprocessor functions (UI arrays, lists, open size arrays, constant blocks, concat, etc.).
 - Regular declare const variables are substituted into literals (if 'Optimize compliled code' is enabled).
 
 
@@ -48,7 +47,7 @@ This list isn't completely comprehensive, but it should give a good overview of 
 Use `//` to start a comment. Unlike the default `{}` comments, these comments always finish at
 the end of a line. `{}` comments still work as they used to. Sublime hotkey <kbd>Ctrl</kbd><kbd>/</kbd> will now use `//`, and block comment hotkey <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>/</kbd> will use `{}`.
 
-Note that you should **not** use // comments within inlined array initializers, because they will not work! In this case always use the default {} comments.
+Note that you should **not** use `//` comments within inlined array initializers, because it will not work! In this case, always use the default {} comments.
 
 There is also a new variant for block comment, `/* */`, like in C/C++.
 
@@ -62,7 +61,7 @@ a := 1100b // LSB-right, sets a to 12
 a := b1100 // LSB-left, sets a to 3
 ```
 
-### Less constrained variable initialisation 
+### Less constrained variable initialization 
 You can now always assign a value to a variable on the same line you declare it, whereas before you could only do this with constants and integer variables initialized with literals or constants.
 ```
 declare modID := find_mod(0, "lfo")
@@ -76,7 +75,7 @@ declare !textArray2[15] := ("initial text") // All 15 elements will be "initial 
 ```
 ### Automatic array size
 When you declare an array and initialize its elements on the same line, it is now optional to include
-the array size. You can access a constant for the size later on in your script with arrayName.SIZE.
+the array size. You can access a constant for the size later on in your script with `arrayName.SIZE`.
 ```
 declare myArray[] := (79, 34, 22)
 declare !strings[] := ("s1", "s2")
@@ -123,7 +122,7 @@ end on
 There is a new macro type called the 'define' macro. Defines are a way to do text substitutions at the very beginning of the compilation process. They are completely global and can be declared anywhere. They are not a part of your actual program, so it is usally best to declare them outside of any callbacks (though sometimes it can improve readablity to put them inside callbacks/functions). 
 
 Some important things to note about defines:
-- Defines will substitute anything - variable names, Kontakt functions, etc. Because of this, it is very important to use unique names for them. Using capital letters for the name might be a good idea.
+- Defines will substitute anything - variable names, Kontakt functions, etc. Because of this, it is very important to use unique names for them. Using capital letters for the name is a good idea.
 - They are just simple text substitutions, they have no concept of the script's structure. If you create a define in a regular macro (or any location), it will still exist regardless of whether the macro is called or not.
 - If you assign a math expression to a define, wrap it in brackets. Defines will try and evaluate any math expressions, however if i.e. the expression contains a `declare const` it will not be able to, therefore brackets are needed in order for it to behave correctly.
 - Don't use symbol prefixes for defines `!%$@`.
@@ -142,10 +141,10 @@ end on
 ```
 
 ### Structs
-Structs are a data structure for variables in Kontakt. They are used to group together a set of similar variables. While not as fully featured as structs you might find in other programming languages, they are useful nonetheless. They can be considered to be instances of families (families are already a part of SublimeKSP), rather than fully fledged structures. First, a struct is declared by using a struct block that starts with `struct <name>` and ends with `end struct`. Inside this block are variable declarations, and nothing else. Once this struct is created, instances of it can be declared in your script using the following syntax: `declare &<StructName> <nameOfInstance>`, where `<StructName>` is the name of the struct, and `<nameOfInstance>` is the name of the instance. The `&` symbol is required for the compiler to know that it's dealing with a data structure. Structs can also be declared as arrays or multidimensional arrays: `declare &<StructName> <nameOfInstance>[20]`. Structs can also have other structs as members, simply declare another struct inside the declaration block. Members of the struct are accessed with the dot operator, similarly to families. If the struct has other structs as members then these will be accessed with another dot operator, and so on.
+Structs are a data structure for variables in Kontakt. They are used to group together a set of similar variables. While not as fully featured as structs you might find in other programming languages, they are useful nonetheless. They can be considered to be instances of families (families are already a part of SublimeKSP), rather than fully fledged structures. First, a struct is declared by using a struct block that starts with `struct <name>` and ends with `end struct`. Inside this block are variable declarations, and nothing else. Once this struct is created, instances of it can be declared in your script using the following syntax: `declare &<StructName> <nameOfInstance>`, where `<StructName>` is the name of the struct, and `<nameOfInstance>` is the name of the instance. The `&` symbol is required for the compiler to know that it's dealing with a data structure. Structs can also be declared as arrays or multidimensional arrays: `declare &<StructName> <nameOfInstance>[20]`. Structs can also have other structs as members - simply declare another struct inside the declaration block. Members of the struct are accessed with the dot operator, similarly to families. If the struct has other structs as members, these will be accessed with another dot operator, and so on.
 
 Notes:
-- Arrays or multidimensional arrays of structs will have .SIZE constants generated. 
+- Arrays or multidimensional arrays of structs will have `.SIZE` constants generated. 
 - As explained in the [Multidimensional Arrays](#multidimensional-arrays) and [UI Arrays](#ui-arrays) sections, the raw single dimension version of an array can 
 be accessed by prefixing the name with an underscore. For arrays of structs, the underscore of any members that are multidimensional will have the underscore at the beginning of the whole name, not just that dot-separated section.
 - It is possible to declare an instance of a struct in a function.
@@ -200,7 +199,7 @@ Limitations:
 - You cannot make arrays of structs which have declare constants.
 
 ### Constant blocks
-You can create a set of integer constants in a block. The value of the constants can optionally be automatic, whereas by default the first is 0 and each one after is incremented. There is also an integer array generated, though as usual if you do not use it, the compiler will omit it when 'Optimize compiled code' is enabled.
+You can create a set of integer constants in a block. The value of the constants can optionally be automatic, whereas by default the first is 0 and each one after is incremented. There is also an integer array generated, though as usual if you do not use it, the compiler will remove it when 'Optimize compiled code' is enabled.
 
 ```
 const colours
