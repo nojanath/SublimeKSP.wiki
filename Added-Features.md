@@ -8,6 +8,7 @@
   * [Automatic array size](#automatic-array-size)
   * [Miscellaneous](#miscellaneous)
 - [New Features](#new-features)
+  * [New pragma directives](#new-pragma-directives)
   * [Creator Tools GUI Designer support](#creator-tools-gui-designer-support)
   * [Define macros](#define-macros)
   * [Structs](#structs)
@@ -103,6 +104,12 @@ __LOCALE_TIME__
 ```
 
 ## New Features
+
+### New Pragma Directives
+It is now possible to force the script to compile with a particular compiler option enabled, by writing `{ #pragma compile_with <name of compiler option> }`. The available compiler options are as follows: `remove_whitespace`, `compact_variables`, `combine_callbacks`, `extra_syntax_checks`, `optimize_code` (automatically forces `extra_syntax_checks` to be enabled!), `add_compile_date`, `sanitize_exit_command`.
+
+It is now also possible to use multiple `save_compile_source` pragmas, in order to save the compiled code to multiple files simultaneously.
+
 
 ### Creator Tools GUI Designer support
 Since Creator Tools 1.2 release that coincided with Kontakt version 6.2, Creator Tools contains a property-based GUI Designer tool to create performance views. There is a new file type to store these performance views, .nckp, which is JSON-based. SublimeKSP supports importing these .nckp files since version 1.9.0, so that the compiler can pull all UI control definitions from them, and proceed with compilation smoothly.
