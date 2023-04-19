@@ -208,7 +208,7 @@ on ui_control(singleArray.switch0)
 end on
 
 // Because ui_control callback does not accept UI IDs, we must access the raw version of the switch by using the underscore.
-// Note the position of the underscore - at the front of the whole name, not just the switch section.
+// Note the position of the underscore - at the front of the whole name, not after the dot!
 on ui_control(_multiArray.switch0)
     message("switch from multiArray")
 end on
