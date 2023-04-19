@@ -167,6 +167,7 @@ Notes:
 - As explained in the [Multidimensional Arrays](#multidimensional-arrays) and [UI Arrays](#ui-arrays) sections, the raw single dimension version of an array can 
 be accessed by prefixing the name with an underscore. For arrays of structs, the underscore of any members that are multidimensional will have the underscore at the beginning of the whole name, not just that dot-separated section.
 - It is possible to declare an instance of a struct in a function.
+
 ```
 struct MyStruct
     declare var := 2
@@ -201,10 +202,15 @@ on init
     offsetPoint(POINT(myPoint), 20)
 end on
 
+// UI controls in one-dimensional structs can be normally accessed like so:
+on ui_control(singleArray.switch0)
+    message("switch from singleArray")
+end on
+
 // Because ui_control callback does not accept UI IDs, we must access the raw version of the switch by using the underscore.
 // Note the position of the underscore - at the front of the whole name, not just the switch section.
-on ui_control(_singleArray.switch0)
-    message("switch")
+on ui_control(_multiArray.switch0)
+    message("switch from multiArray")
 end on
 ```
 
