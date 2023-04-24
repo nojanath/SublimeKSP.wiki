@@ -22,7 +22,6 @@
   * [Iterate Macros](#iterate-macros)
   * [Literate Macros](#literate-macros)
   * [Automatic Number Incrementer](#automatic-number-incrementer)
-  * [Built-in Log File Debugging](#built-in-log-file-debugging)
 
 ## New Extended Syntax
 
@@ -567,20 +566,3 @@ macro CreateMenuItem(ID, text)
     list_add(menuItems, text)
 end macro
 ```
-
-### Built-in Log File Debugging
-Built into the compiler is a script that is activated with `activate_logger(<path>)` command in the init callback of your main script (not an imported one). `<path>` is an absolute file path of the file where you wish to log messages to, for example `activate_logger("C:\logFile.nka")`. When activated, you can use the `print()` function to print messages to the .nka file. If you remove the `activate_logger()` line, the compiler will also remove any `print()` lines. This means that you can easily toggle the debugging mode on or off, and leave no footprint when it's inactive. Behind the scenes, the compiler makes use of the persistence_changed callback, therefore you can only use this command in Kontakt v5.4 or above. The logger is an .nka file that can be read by a text editor. If you are using Windows 10, this application can be used: https://github.com/SamWindell/LogFileReader.
-
-```
-on init
-    activate_logger("C:/Users/Sam/Desktop/Log File.nka")
-    print("Logger has begun!")
-    declare ui_switch mySwitch
-end on
-
-on ui_control(mySwitch)
-    print("Switch pressed, value: " & mySwitch)
-end on
-```
-
-In the example above if you were to just comment out the `activate_logger()` line, the script would compile fine. The logger is not active, therefore the `print()` functions will be automatically omitted, leaving no bloat in the compiled code. Have a look at the file logger.py in the compiler source if you would like to see how it works. The logger will trigger the async callback every time you use print(), so there is a variable `LOGGER_ASYNC_ID` that you can use to filter out the logger messages in the async callback.
