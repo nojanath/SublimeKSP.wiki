@@ -485,7 +485,7 @@ end macro
 iterate_macro(macroCallbacks) := 0 to NUM_MENUS - 1
 ```
 
-There is a also short way of iterating a one line macro. Simply put the line you wish to repeat in the brackets of the iterate_macro() command, and use token #n# to show the places where you want numbers to be substituted. At least one such token must be found to use this functionality.
+There is a also short way of iterating a one line macro. Simply put the line you wish to repeat in the brackets of the iterate_macro() command, and use token `#n#` to show the places where you want numbers to be substituted. At least one such token must be found to use this functionality.
 
 ```
 define NUM_MENUS := 20
@@ -501,7 +501,7 @@ iterate_post_macro(declare ui_button #n#) := #start# to #end#
 
 
 ### Literate Macros
-There is a related function to `iterate_macro()` called `literate_macro()` which iterates with a list of literal strings instead of with numbers. These literal strings are used by the function to call a macro multiple times, every time using a different string as the argument. In similar fashion to the `iterate_macro()` function, you first need to create a macro with one argument, but this time the argument is text replacement. The function expects a list of comma-separated strings - it is often useful to define this beforehand. This function also has a shorthand for one line macros, this time using #l# as the token instead of #n#. However, #n# token can still be used in one line literate macros, to use the ordinal number of the literal as an argument.
+There is a related function to `iterate_macro()` called `literate_macro()` which iterates with a list of literal strings instead of with numbers. These literal strings are used by the function to call a macro multiple times, every time using a different string as the argument. In similar fashion to the `iterate_macro()` function, you first need to create a macro with one argument, but this time the argument is text replacement. The function expects a list of comma-separated strings - it is often useful to define this beforehand. This function also has a shorthand for one line macros, this time using `#l#` as the token instead of `#n#`. However, `#n#` token can still be used in one line literate macros, to use the ordinal number of the literal as an argument.
 
 ```
 define SLIDER_NAMES := volume, pan, tune
