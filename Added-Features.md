@@ -119,7 +119,7 @@ sanitize_exit_command
 The way this works in the back end is the compiler is first scanning for all `compile_with` pragmas and collects them, then scans for all `compile_without` pragmas, however if the same compiler option is found twice, only the first match will be taken into account. Effectively, this means that "with" pragmas take precedence over "without" ones, and that one should be very careful not to define multiple pragmas for the same compiler option!
 
 
-It is now also possible to use multiple `save_compile_source` pragmas, in order to save the compiled code to multiple files simultaneously.
+It is now also possible to use multiple `save_compile_sourced` pragmas, in order to save the compiled code to multiple files simultaneously.
 
 
 ### Creator Tools GUI Designer support
