@@ -107,7 +107,8 @@ __LOCALE_TIME__
 ### New Pragma Directives
 It is now possible to force the script to compile with a particular compiler option enabled by writing `{ #pragma compile_with <name of compiler option> }`, or disabled by writing `{ #pragma compile_without <name of compiler option> }`. The available compiler options are as follows:
 
-```remove_whitespace
+```
+remove_whitespace
 compact_variables
 combine_callbacks
 extra_syntax_checks
