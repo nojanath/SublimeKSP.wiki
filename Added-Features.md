@@ -499,38 +499,6 @@ Since version 1.12.0 there is now also `iterate_post_macro()`, which is a varian
 iterate_post_macro(declare ui_button #n#) := #start# to #end#
 ```
 
-Since version 1.18.0 it is now possible to append or prepend literal entries to an existing define macro by using operators `+=` for appending, and `=+` for prepending. For example:
-
-```
-define FOO := age
-define FOO += height
-define FOO += weight
-
-define FOO =+ name, surname
-
-on init
-    literate_macro(declare #l#) on FOO
-    literate_macro(message(#l#)) on FOO
-end on
-```
-
-This will produce the following output:
-
-```
-on init
-    declare $name
-    declare $surname
-    declare $age
-    declare $height
-    declare $weight
-    message($name)
-    message($surname)
-    message($age)
-    message($height)
-    message($weight)
-end on
-```
-
 
 ### Literate Macros
 There is a related function to `iterate_macro()` called `literate_macro()` which iterates with a list of literal strings instead of with numbers. These literal strings are used by the function to call a macro multiple times, every time using a different string as the argument. In similar fashion to the `iterate_macro()` function, you first need to create a macro with one argument, but this time the argument is text replacement. The function expects a list of comma-separated strings - it is often useful to define this beforehand. This function also has a shorthand for one line macros, this time using `#l#` as the token instead of `#n#`. However, `#n#` token can still be used in one line literate macros, to use the ordinal number of the literal as an argument.
@@ -565,6 +533,38 @@ Since version 1.12.0 there is now also `literate_post_macro()`, which is a varia
 
 ```
 literate_post_macro(declare #l#) on #obj#.CONTROLS
+```
+
+Since version 1.18.0 it is now possible to append or prepend literal entries to an existing define macro by using operators `+=` for appending, and `=+` for prepending. For example:
+
+```
+define FOO := age
+define FOO += height
+define FOO += weight
+
+define FOO =+ name, surname
+
+on init
+    literate_macro(declare #l#) on FOO
+    literate_macro(message(#l#)) on FOO
+end on
+```
+
+This will produce the following output:
+
+```
+on init
+    declare $name
+    declare $surname
+    declare $age
+    declare $height
+    declare $weight
+    message($name)
+    message($surname)
+    message($age)
+    message($height)
+    message($weight)
+end on
 ```
 
 ### Automatic Number Incrementer
