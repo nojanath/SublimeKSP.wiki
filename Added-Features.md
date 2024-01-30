@@ -112,6 +112,7 @@ remove_whitespace
 compact_variables
 combine_callbacks
 extra_syntax_checks
+extra_branch_optimization
 optimize_code (automatically forces extra_syntax_checks to be enabled!)
 add_compile_date
 sanitize_exit_command
