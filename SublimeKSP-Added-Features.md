@@ -1,6 +1,6 @@
 - [New Extended Syntax](#new-extended-syntax)
   * [Processing order of the preprocessor](#processing-order-of-the-preprocessor)
-- [Handy Syntax Improvements](#handy-syntax-improvements)
+- [Syntax Improvements](#syntax-improvements)
   * [Comments](#comments)
   * [Number Types](#number-types)
   * [Less constrained variable initialization](#less-constrained-variable-initialization)
@@ -17,8 +17,8 @@
   * [Structs](#structs)
   * [Constant blocks](#constant-blocks)
   * [Variable Persistence Shorthand](#variable-persistence-shorthand)
-  * [Function for Array Concatenation](#function-for-array-concatenation)
-  * [Functions for Setting UI Control Properties](#functions-for-setting-ui-control-properties)
+  * [Array Concatenation](#array-concatenation)
+  * [Setting UI Control Properties](#setting-ui-control-properties)
   * [Iterate Macros](#iterate-macros)
   * [Literate Macros](#literate-macros)
   * [Automatic Number Incrementer](#automatic-number-incrementer)
@@ -41,7 +41,7 @@ This list isn't completely comprehensive, but it should give a good overview of 
 - Regular declare const variables are substituted into literals (if 'Optimize compliled code' is enabled).
 
 
-## Handy Syntax Improvements
+## Syntax Improvements
 
 ### Comments
 Use `//` to start a comment. Unlike the default `{}` comments, these comments always finish at
@@ -411,7 +411,7 @@ declare instpers selected_tab
 
 
 
-### Function for Array Concatenation
+### Array Concatenation
 There is a new function for concatenating any number of (regular, not multidimensional) arrays into one. When used in a declare statement, you can declare an array with an open size (`[]`) and then assign it a value using the `concat` function. The array size will be automatically calculated to equal the sum of the array sizes of the concatenated arrays. The `concat` function can also be used anywhere else in your code, just make sure the array is large enough, otherwise you will get an error in Kontakt. The `concat` function can take one or more parameters, the order in which you list them is the order in which the array will contain the values. If you just have one parameter in the `concat` function, it essentially makes one array equal to the other.
 
 ```
@@ -433,7 +433,7 @@ end on
 ```
 
 
-### Functions for Setting UI Control Properties
+### Setting UI Control Properties
 These commands take an optional number of arguments so that the compiled code doesn't get unnecessarily bloated. There is a command for each UI control type, they have been chosen to set the most commonly used properties of each type. There is also a command called set_bounds(x, y, width, height) that works with any UI control type. Below is a list of all the commands and the arguments that each will take. The first argument is the control you want to use, it can either be the literal name of the UI variable or its UI ID.
 
 ```
