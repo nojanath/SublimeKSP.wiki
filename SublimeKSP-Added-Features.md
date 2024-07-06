@@ -3,19 +3,19 @@
 - [Syntax Improvements](#syntax-improvements)
   * [Comments](#comments)
   * [Number Types](#number-types)
-  * [Less constrained variable initialization](#less-constrained-variable-initialization)
-  * [String array improvements](#string-array-improvements)
-  * [Automatic array size](#automatic-array-size)
+  * [Less Constrained Variable Initialization](#less-constrained-variable-initialization)
+  * [String Array Improvements](#string-array-improvements)
+  * [Automatic Array Size](#automatic-array-size)
   * [Miscellaneous](#miscellaneous)
 - [New Features](#new-features)
   * [New pragma directives](#new-pragma-directives)
   * [Creator Tools GUI Designer support](#creator-tools-gui-designer-support)
-  * [Define macros](#define-macros)
+  * [Define Macros](#define-macros)
   * [Multidimensional Arrays](#multidimensional-arrays)
   * [UI Arrays](#ui-arrays)
   * [Lists](#lists)
   * [Structs](#structs)
-  * [Constant blocks](#constant-blocks)
+  * [Constant Blocks](#constant-blocks)
   * [Variable Persistence Shorthand](#variable-persistence-shorthand)
   * [Array Concatenation](#array-concatenation)
   * [Setting UI Control Properties](#setting-ui-control-properties)
@@ -61,19 +61,19 @@ a := 1100b // LSB-right, sets a to 12
 a := b1100 // LSB-left, sets a to 3
 ```
 
-### Less constrained variable initialization 
+### Less Constrained Variable Initialization 
 You can now always assign a value to a variable on the same line you declare it, whereas before you could only do this with constants and integer variables initialized with literals or constants.
 ```
 declare modID := find_mod(0, "lfo")
 declare @string := "text"
 ```
-### String array improvements
+### String Array Improvements
 You can now declare and initialize a string array on the same line, like you would an integer array. If you initialize it with one string only, the whole array will contain that same string.
 ```
 declare !textArray[2] := ("string1", "string2") 
 declare !textArray2[15] := ("initial text") // All 15 elements will be "initial text"
 ```
-### Automatic array size
+### Automatic Array Size
 When you declare an array and initialize its elements on the same line, it is now optional to include
 the array size. You can access a constant for the size later on in your script with `arrayName.SIZE`.
 ```
