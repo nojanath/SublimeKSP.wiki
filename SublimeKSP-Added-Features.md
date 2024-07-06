@@ -13,7 +13,7 @@
   * [Define macros](#define-macros)
   * [Multidimensional Arrays](#multidimensional-arrays)
   * [UI Arrays](#ui-arrays)
-  * [List - New Array Type](#list---new-array-type)
+  * [Lists](#lists)
   * [Structs](#structs)
   * [Constant blocks](#constant-blocks)
   * [Variable Persistence Shorthand](#variable-persistence-shorthand)
@@ -219,7 +219,7 @@ end macro
 iterate_macro(sliderCallbacks) := 0 to NUM_LAYERS * NUM_CONTROLS - 1 
 ```
 
-### List - New Array Type
+### Lists
 Lists are a simple construct that allow you to append values to the end without having to specify the element index. Once declared, use the `list_add()` command to add values. They can only be used in the init callback, but not in loops or `if` statements. There is a constant for the size generated: `listName.SIZE`.
 
 ```
