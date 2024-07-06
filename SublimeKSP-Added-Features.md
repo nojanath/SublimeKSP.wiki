@@ -11,13 +11,13 @@
   * [New pragma directives](#new-pragma-directives)
   * [Creator Tools GUI Designer support](#creator-tools-gui-designer-support)
   * [Define macros](#define-macros)
+  * [Multidimensional Arrays](#multidimensional-arrays)
+  * [UI Arrays](#ui-arrays)
+  * [List - New Array Type](#list---new-array-type)
   * [Structs](#structs)
   * [Constant blocks](#constant-blocks)
   * [Variable Persistence Shorthand](#variable-persistence-shorthand)
-  * [Multidimensional Arrays](#multidimensional-arrays)
-  * [UI Arrays](#ui-arrays)
   * [Function for Array Concatenation](#function-for-array-concatenation)
-  * [List - New Array Type](#list---new-array-type)
   * [Functions for Setting UI Control Properties](#functions-for-setting-ui-control-properties)
   * [Iterate Macros](#iterate-macros)
   * [Literate Macros](#literate-macros)
@@ -160,6 +160,147 @@ on init
 end on
 ```
 
+### Multidimensional Arrays
+You can now create arrays with multiple dimensions. These can be either integers, strings or ui_controls. They will work with instpers/pers/read keywords. Behind the scenes, these arrays work by declaring a regular array and a property with get/set functions. If you want to access the raw array, it is the same name as the multidimensional version prefixed with an underscore: `_array[0]`. Each array also has built-in constants for the number of elements in each dimension. They follow this pattern: `<array-name>.SIZE_D1` or `<array-name>.SIZE_D2`, etc. You can initialize a multidimensional array, this works in the same way as you would initialize a regular array, regardless of the number of dimensions.
+
+```
+declare array[2, 3] := (1, 4, 6, 3, 7, 7) // 2D array with its 6 elements initialised.
+array[0, 1] := 100
+message(array[0, 1])
+message(array.SIZE_D1)
+load_array(_array, 1) // When accessing the array as a whole, we use the underscored version
+declare ui_slider sliders[2, 3] (1, 100) // A 2D array of sliders
+declare !text[2, 2, 2] := ("text") // 3D array, all elements initialised to "text"
+```
+
+### UI Arrays
+UI arrays are simply duplicates of the declared UI control which can be accessed through an array. Use square brackets to state the number of elements. Regular KSP constants cannot be used here, only new define constants or literal numerical values are valid. For ui_tables, the first square bracket is for the number of elements in the array, the second is for the size of the ui_table. The UI ID of each can be accessed with arrayName[0], or if you need the actual variable name, it's arrayName0 (using 0 as an
+example here). UI arrays can also be [multidimensional](#multidimensional-arrays). In this case, to access the raw variable names or the single dimension version, you must prefix the name with an underscore. Note that there are no .SIZE constants generated for a multidimensional UI array. UI callbacks for a UI array can all be easily generated with a macro (see [Iterate Macros](#iterate-macros) section).
+
+```
+define NUM_CONTROLS := 40
+declare pers ui_slider volumeSliders[NUM_CONTROLS] (0, 100)
+declare ui_table tables[40] [100](2, 4, 100)
+declare ui_switch switches[2, 2]
+_switches0 -> value := 1 // Access the variable name of a multi-dim UI array with an underscore
+```
+
+```
+define NUM_LAYERS := 4
+define NUM_CONTROLS := 4
+
+on init
+    // Create all of the UI in one command. The total number of controls created 
+    // is simply equal to NUM_LAYERS * NUM_CONTROLS.
+    declare pers ui_slider sliders[NUM_LAYERS, NUM_CONTROLS] (0, 100)
+    declare i
+    declare j
+    for i := 0 to NUM_LAYERS - 1
+        for j := 0 to NUM_CONTROLS - 1
+            set_bounds(sliders[i, j], 10 + 40 * i, 10)
+        end for
+    end for
+end on
+
+function hideAllSliders()
+    // Here is an example of how you might want to use the single dimension version
+    // to effect all the sliders at once.
+    for i := 0 to num_elements(_sliders)
+        _sliders[i] -> hide := HIDE_WHOLE_CONTROL
+    end for
+end function
+
+macro sliderCallbacks(#n#)
+    on ui_control(_sliders#n#) // The single dimension version has an underscore.
+        message(_sliders#n#)
+    end on
+end macro
+
+iterate_macro(sliderCallbacks) := 0 to NUM_LAYERS * NUM_CONTROLS - 1 
+```
+
+### List - New Array Type
+Lists are a simple construct that allow you to append values to the end without having to specify the element index. Once declared, use the `list_add()` command to add values. They can only be used in the init callback, but not in loops or `if` statements. There is a constant for the size generated: `listName.SIZE`.
+
+```
+declare list controlIds[]
+list_add(controlIds, get_ui_id(slider0))
+list_add(controlIds, get_ui_id(slider1))
+```
+
+Instead of using a whole load of list_add() commands, you can declare a list and assign it a set of values in a code block. There is also a constant variable for the list size generated. You cannot use `instpers`, `pers` or `read` keywords for the list block.
+
+```
+list !menuItemText[]
+    "Oscillator"
+    "Filter"  
+    "LFO"
+end list
+
+message(menuItemText[0])
+message(menuItemText.SIZE)
+
+list myList[]
+    99
+    24
+    get_ui_id(volSlider)
+    get_ui_id(tuneSlider)
+    get_ui_id(panSlider)
+end list
+```
+
+You can also create a list of lists (sometimes called jagged arrays). This is a 2D version of the list array type, in which you can add single dimension arrays (or regular variables) to the list as elements. The syntax is similar to regular lists, except you are required to leave open brackets with a comma in them `[,]`. You can then access the data in the regular 2D array fashion `arrayName[0, 2]`. Also, like with regular multidimensional arrays, if you need to access the raw single dimension version, you can prefix the name with an underscore. Because the size of each element can be different, it is important to be careful that you are accessing the correct elements. The size of each element is stored in a special array called `arrayName.sizes`. So, for example, to get the size of the first element it would be `arrayName.sizes[0]`. The number of elements can be retrieved with the constant `arrayName.SIZE`. Note that this is different from `num_elements(arrayName)`. Lists of lists also can be written in a list block, to denote that it is a list of lists, open brackets with a comma are required. If the data can initialized on a declare array line (literals or constants), you can also just list raw data separated by commas in the list block.
+
+```
+on init
+    declare filterParams [] := (ENGINE_PAR_CUTOFF, ENGINE_PAR_RESONANCE)
+    declare reverbParams [] := (ENGINE_PAR_RV_SIZE, ENGINE_PAR_RV_DAMPING, ENGINE_PAR_RV_COLOUR)
+    declare delayParams  [] := (ENGINE_PAR_DL_DAMPING, ENGINE_PAR_DL_TIME, ENGINE_PAR_DL_PAN, ENGINE_PAR_DL_FEEDBACK)
+    declare wetParam := ENGINE_PAR_SEND_EFFECT_OUTPUT_GAIN
+
+    declare list engineParams[,]
+    list_add(engineParams, filterParams)
+    list_add(engineParams, reverbParams)
+    list_add(engineParams, delayParams)
+    list_add(engineParams, wetParam)
+
+    message(engineParams.SIZE)
+    message(engineParams[1, 1]) // Equal to ENGINE_PAR_RV_DAMPING.
+
+    activate_logger("C:/LogFile.nka")
+    PrintAllEngineParams()
+end on
+
+function PrintAllEngineParams()
+    declare i
+    declare j
+    for i := 0 to engineParams.SIZE - 1
+        for j := 0 to engineParams.sizes[i] - 1
+            print(engineParams[i, j])
+        end for
+    end for
+end function
+
+{
+The data in the above section could be shortened by using list blocks.
+    // Alternatively the above section could be written like this:  
+    list engineParams2[,]
+        filterParams
+        reverbParams
+        delayParams
+        wetParam
+    end list
+
+    // Or even shorter, the values can be comma-separated on new lines.
+    list engineParams3[,]
+        ENGINE_PAR_CUTOFF, ENGINE_PAR_RESONANCE
+        ENGINE_PAR_RV_SIZE, ENGINE_PAR_RV_DAMPING, ENGINE_PAR_RV_COLOUR
+        ENGINE_PAR_DL_DAMPING, ENGINE_PAR_DL_TIME, ENGINE_PAR_DL_PAN, ENGINE_PAR_DL_FEEDBACK
+        ENGINE_PAR_SEND_EFFECT_OUTPUT_GAIN
+    end list
+}
+```
+
 ### Structs
 Structs are a data structure for variables in Kontakt. They are used to group together a set of similar variables. While not as fully featured as structs you might find in other programming languages, they are useful nonetheless. They can be considered to be instances of families (families are already a part of SublimeKSP), rather than fully fledged structures. First, a struct is declared by using a struct block that starts with `struct <name>` and ends with `end struct`. Inside this block are variable declarations, and nothing else. Once this struct is created, instances of it can be declared in your script using the following syntax: `declare &<StructName> <nameOfInstance>`, where `<StructName>` is the name of the struct, and `<nameOfInstance>` is the name of the instance. The `&` symbol is required for the compiler to know that it's dealing with a data structure. Structs can also be declared as arrays or multidimensional arrays: `declare &<StructName> <nameOfInstance>[20]`. Structs can also have other structs as members - simply declare another struct inside the declaration block. Members of the struct are accessed with the dot operator, similarly to families. If the struct has other structs as members, these will be accessed with another dot operator, and so on.
 
@@ -268,64 +409,7 @@ declare read ui_slider sliders[20] (0, 100)
 declare instpers selected_tab
 ```
 
-### Multidimensional Arrays
-You can now create arrays with multiple dimensions. These can be either integers, strings or ui_controls. They will work with instpers/pers/read keywords. Behind the scenes, these arrays work by declaring a regular array and a property with get/set functions. If you want to access the raw array, it is the same name as the multidimensional version prefixed with an underscore: `_array[0]`. Each array also has built-in constants for the number of elements in each dimension. They follow this pattern: `<array-name>.SIZE_D1` or `<array-name>.SIZE_D2`, etc. You can initialize a multidimensional array, this works in the same way as you would initialize a regular array, regardless of the number of dimensions.
 
-```
-declare array[2, 3] := (1, 4, 6, 3, 7, 7) // 2D array with its 6 elements initialised.
-array[0, 1] := 100
-message(array[0, 1])
-message(array.SIZE_D1)
-load_array(_array, 1) // When accessing the array as a whole, we use the underscored version
-declare ui_slider sliders[2, 3] (1, 100) // A 2D array of sliders
-declare !text[2, 2, 2] := ("text") // 3D array, all elements initialised to "text"
-```
-
-### UI Arrays
-UI arrays are simply duplicates of the declared UI control which can be accessed through an array. Use square brackets to state the number of elements. Regular KSP constants cannot be used here, only new define constants or literal numerical values are valid. For ui_tables, the first square bracket is for the number of elements in the array, the second is for the size of the ui_table. The UI ID of each can be accessed with arrayName[0], or if you need the actual variable name, it's arrayName0 (using 0 as an
-example here). UI arrays can also be [multidimensional](#multidimensional-arrays). In this case, to access the raw variable names or the single dimension version, you must prefix the name with an underscore. Note that there are no .SIZE constants generated for a multidimensional UI array. UI callbacks for a UI array can all be easily generated with a macro (see [Iterate Macros](#iterate-macros) section).
-
-```
-define NUM_CONTROLS := 40
-declare pers ui_slider volumeSliders[NUM_CONTROLS] (0, 100)
-declare ui_table tables[40] [100](2, 4, 100)
-declare ui_switch switches[2, 2]
-_switches0 -> value := 1 // Access the variable name of a multi-dim UI array with an underscore
-```
-
-```
-define NUM_LAYERS := 4
-define NUM_CONTROLS := 4
-
-on init
-    // Create all of the UI in one command. The total number of controls created 
-    // is simply equal to NUM_LAYERS * NUM_CONTROLS.
-    declare pers ui_slider sliders[NUM_LAYERS, NUM_CONTROLS] (0, 100)
-    declare i
-    declare j
-    for i := 0 to NUM_LAYERS - 1
-        for j := 0 to NUM_CONTROLS - 1
-            set_bounds(sliders[i, j], 10 + 40 * i, 10)
-        end for
-    end for
-end on
-
-function hideAllSliders()
-    // Here is an example of how you might want to use the single dimension version
-    // to effect all the sliders at once.
-    for i := 0 to num_elements(_sliders)
-        _sliders[i] -> hide := HIDE_WHOLE_CONTROL
-    end for
-end function
-
-macro sliderCallbacks(#n#)
-    on ui_control(_sliders#n#) // The single dimension version has an underscore.
-        message(_sliders#n#)
-    end on
-end macro
-
-iterate_macro(sliderCallbacks) := 0 to NUM_LAYERS * NUM_CONTROLS - 1 
-```
 
 ### Function for Array Concatenation
 There is a new function for concatenating any number of (regular, not multidimensional) arrays into one. When used in a declare statement, you can declare an array with an open size (`[]`) and then assign it a value using the `concat` function. The array size will be automatically calculated to equal the sum of the array sizes of the concatenated arrays. The `concat` function can also be used anywhere else in your code, just make sure the array is large enough, otherwise you will get an error in Kontakt. The `concat` function can take one or more parameters, the order in which you list them is the order in which the array will contain the values. If you just have one parameter in the `concat` function, it essentially makes one array equal to the other.
@@ -348,87 +432,6 @@ on ui_control(myTable)
 end on
 ```
 
-### List - New Array Type
-Lists are a simple construct that allow you to append values to the end without having to specify the element index. Once declared, use the `list_add()` command to add values. They can only be used in the init callback, but not in loops or `if` statements. There is a constant for the size generated: `listName.SIZE`.
-
-```
-declare list controlIds[]
-list_add(controlIds, get_ui_id(slider0))
-list_add(controlIds, get_ui_id(slider1))
-```
-
-Instead of using a whole load of list_add() commands, you can declare a list and assign it a set of values in a code block. There is also a constant variable for the list size generated. You cannot use `instpers`, `pers` or `read` keywords for the list block.
-
-```
-list !menuItemText[]
-    "Oscillator"
-    "Filter"  
-    "LFO"
-end list
-
-message(menuItemText[0])
-message(menuItemText.SIZE)
-
-list myList[]
-    99
-    24
-    get_ui_id(volSlider)
-    get_ui_id(tuneSlider)
-    get_ui_id(panSlider)
-end list
-```
-
-You can also create a list of lists (sometimes called jagged arrays). This is a 2D version of the list array type, in which you can add single dimension arrays (or regular variables) to the list as elements. The syntax is similar to regular lists, except you are required to leave open brackets with a comma in them `[,]`. You can then access the data in the regular 2D array fashion `arrayName[0, 2]`. Also, like with regular multidimensional arrays, if you need to access the raw single dimension version, you can prefix the name with an underscore. Because the size of each element can be different, it is important to be careful that you are accessing the correct elements. The size of each element is stored in a special array called `arrayName.sizes`. So, for example, to get the size of the first element it would be `arrayName.sizes[0]`. The number of elements can be retrieved with the constant `arrayName.SIZE`. Note that this is different from `num_elements(arrayName)`. Lists of lists also can be written in a list block, to denote that it is a list of lists, open brackets with a comma are required. If the data can initialized on a declare array line (literals or constants), you can also just list raw data separated by commas in the list block.
-
-```
-on init
-    declare filterParams [] := (ENGINE_PAR_CUTOFF, ENGINE_PAR_RESONANCE)
-    declare reverbParams [] := (ENGINE_PAR_RV_SIZE, ENGINE_PAR_RV_DAMPING, ENGINE_PAR_RV_COLOUR)
-    declare delayParams  [] := (ENGINE_PAR_DL_DAMPING, ENGINE_PAR_DL_TIME, ENGINE_PAR_DL_PAN, ENGINE_PAR_DL_FEEDBACK)
-    declare wetParam := ENGINE_PAR_SEND_EFFECT_OUTPUT_GAIN
-
-    declare list engineParams[,]
-    list_add(engineParams, filterParams)
-    list_add(engineParams, reverbParams)
-    list_add(engineParams, delayParams)
-    list_add(engineParams, wetParam)
-
-    message(engineParams.SIZE)
-    message(engineParams[1, 1]) // Equal to ENGINE_PAR_RV_DAMPING.
-
-    activate_logger("C:/LogFile.nka")
-    PrintAllEngineParams()
-end on
-
-function PrintAllEngineParams()
-    declare i
-    declare j
-    for i := 0 to engineParams.SIZE - 1
-        for j := 0 to engineParams.sizes[i] - 1
-            print(engineParams[i, j])
-        end for
-    end for
-end function
-
-{
-The data in the above section could be shortened by using list blocks.
-    // Alternatively the above section could be written like this:  
-    list engineParams2[,]
-        filterParams
-        reverbParams
-        delayParams
-        wetParam
-    end list
-
-    // Or even shorter, the values can be comma-separated on new lines.
-    list engineParams3[,]
-        ENGINE_PAR_CUTOFF, ENGINE_PAR_RESONANCE
-        ENGINE_PAR_RV_SIZE, ENGINE_PAR_RV_DAMPING, ENGINE_PAR_RV_COLOUR
-        ENGINE_PAR_DL_DAMPING, ENGINE_PAR_DL_TIME, ENGINE_PAR_DL_PAN, ENGINE_PAR_DL_FEEDBACK
-        ENGINE_PAR_SEND_EFFECT_OUTPUT_GAIN
-    end list
-}
-```
 
 ### Functions for Setting UI Control Properties
 These commands take an optional number of arguments so that the compiled code doesn't get unnecessarily bloated. There is a command for each UI control type, they have been chosen to set the most commonly used properties of each type. There is also a command called set_bounds(x, y, width, height) that works with any UI control type. Below is a list of all the commands and the arguments that each will take. The first argument is the control you want to use, it can either be the literal name of the UI variable or its UI ID.
