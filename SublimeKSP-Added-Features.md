@@ -11,16 +11,16 @@
   * [New pragma directives](#new-pragma-directives)
   * [Creator Tools GUI Designer support](#creator-tools-gui-designer-support)
   * [Define Macros](#define-macros)
+  * [Iterate Macros](#iterate-macros)
+  * [Literate Macros](#literate-macros)
+  * [Constant Blocks](#constant-blocks)
   * [Multidimensional Arrays](#multidimensional-arrays)
   * [UI Arrays](#ui-arrays)
   * [Lists](#lists)
   * [Structs](#structs)
-  * [Constant Blocks](#constant-blocks)
   * [Variable Persistence Shorthand](#variable-persistence-shorthand)
   * [Array Concatenation](#array-concatenation)
   * [Setting UI Control Properties](#setting-ui-control-properties)
-  * [Iterate Macros](#iterate-macros)
-  * [Literate Macros](#literate-macros)
   * [Automatic Number Incrementer](#automatic-number-incrementer)
 
 ## New Extended Syntax
@@ -138,7 +138,7 @@ on init
 end on
 ```
 
-### Define macros
+### Define Macros
 There is a new macro type called the 'define' macro. Defines are a way to do text substitutions at the very beginning of the compilation process. They are completely global and can be declared anywhere. They are not a part of your actual program, so it is usally best to declare them outside of any callbacks (though sometimes it can improve readablity to put them inside callbacks/functions). 
 
 Some important things to note about defines:
@@ -159,6 +159,144 @@ on init
     declare ui_menu MENU_NAME(sound) // declare ui_menu soundMenu
 end on
 ```
+
+
+### Iterate Macros
+New command for iterating a macro in a similar way to a `for` loop. This is primarily useful in situations where Kontakt forces you to use a UI variable name instead of a UI ID number. First create a macro with one integer argument. Then use `iterate_macro()` command somewhere in your code to execute the macro a given number of times. The number of times is set in the same way a 'for' loop works. Note that if you set the range for iterating the macro in an invalid way (for example, minimum value is larger than maximum value), the macro simply won't be iterated at all!
+
+```
+define NUM_MENUS := 5
+
+on init
+    declare pers ui_menu menus[NUM_MENUS]
+    macro addMenuItems(#n#)
+        add_menu_item(menus#n#, "Item1", 0)
+    end macro
+
+    iterate_macro(addMenuItems) := 0 to NUM_MENUS - 1
+end on 
+
+macro macroCallbacks(#n#)
+    on ui_control(menus#n#)
+        message(menus#n#)
+    end on
+end macro
+
+iterate_macro(macroCallbacks) := 0 to NUM_MENUS - 1
+```
+
+There is a also short way of iterating a one line macro. Simply put the line you wish to repeat in the brackets of the iterate_macro() command, and use token `#n#` to show the places where you want numbers to be substituted. At least one such token must be found to use this functionality.
+
+```
+define NUM_MENUS := 20
+declare ui_menu menus[NUM_MENUS]
+iterate_macro(add_menu_item(menus#n#, "Item", 0)) := 0 to NUM_MENUS - 1
+```
+
+Since version 1.12.0 there is now also `iterate_post_macro()`, which is a variant of `iterate_macro()` that is executed after the compiler expands all macros. This means that we can use macro arguments instead of define constants, allowing more flexible repeatable structures. For example:
+
+```
+iterate_post_macro(declare ui_button #n#) := #start# to #end#
+```
+
+
+### Literate Macros
+There is a related function to `iterate_macro()` called `literate_macro()` which iterates with a list of literal strings instead of with numbers. These literal strings are used by the function to call a macro multiple times, every time using a different string as the argument. In similar fashion to the `iterate_macro()` function, you first need to create a macro with one argument, but this time the argument is text replacement. The function expects a list of comma-separated strings - it is often useful to define this beforehand. This function also has a shorthand for one line macros, this time using `#l#` as the token instead of `#n#`. However, `#n#` token can still be used in one line literate macros, to use the ordinal number of the literal as an argument.
+
+```
+define SLIDER_NAMES := volume, pan, tune
+
+on init
+    literate_macro(declare ui_slider #l#_slider (0, 100)) on SLIDER_NAMES
+    literate_macro(message(#l#)) on "s1", "s2", "s3"
+end on
+
+macro sliderCallbacks(#name#)
+    on ui_control(#name#_slider)
+        message(#name#_slider)
+    end on
+end macro
+
+literate_macro(sliderCallbacks) on SLIDER_NAMES
+
+macro sliderCallbacks2(#arg1#, #arg2#)
+    on ui_control(#arg1#_slider)
+        message("Slider #arg1# has ID #arg2#")
+    end on
+end macro
+
+literate_macro(sliderCallbacks2(#l#, #n#)) on SLIDER_NAMES
+
+```
+
+Since version 1.12.0 there is now also `literate_post_macro()`, which is a variant of `literate_macro()` that is executed after the compiler expands all macros. This means that we can use macro arguments instead of define constants, allowing more flexible repeatable structures. For example:
+
+```
+literate_post_macro(declare #l#) on #obj#.CONTROLS
+```
+
+Since version 1.18.0 it is now possible to append or prepend literal entries to an existing define macro by using operators `+=` for appending, and `=+` for prepending. For example:
+
+```
+define FOO := age
+define FOO += height
+define FOO += weight
+
+define FOO =+ name, surname
+
+on init
+    literate_macro(declare #l#) on FOO
+    literate_macro(message(#l#)) on FOO
+end on
+```
+
+This will produce the following output:
+
+```
+on init
+    declare $name
+    declare $surname
+    declare $age
+    declare $height
+    declare $weight
+    message($name)
+    message($surname)
+    message($age)
+    message($height)
+    message($weight)
+end on
+```
+
+
+### Constant blocks
+You can create a set of integer constants in a block. The value of the constants can optionally be automatic, whereas by default the first is 0 and each one after is incremented. There is also an integer array generated, though as usual if you do not use it, the compiler will remove it when 'Optimize compiled code' is enabled.
+
+```
+const colours
+    WHITE := 9FFFFFFh
+    BLACK := 9000000h
+    RED   := 9FF0000h
+    GREEN := 900FF00h
+    BLUE  := 90000FFh
+end const
+
+message(colours.SIZE) // How many elements are in colours.
+message(colours.BLACK)
+message(colours[0]) 
+
+const types
+    SEQUENCER // Auto-generated 0
+    LFO       // Auto-generated 1
+    GRID      // Auto-generated 2
+end const
+
+declare read ui_slider slider(0, types.SIZE - 1)
+
+if slider = types.SEQUENCER
+    message(slider)
+end if
+```
+
 
 ### Multidimensional Arrays
 You can now create arrays with multiple dimensions. These can be either integers, strings or ui_controls. They will work with instpers/pers/read keywords. Behind the scenes, these arrays work by declaring a regular array and a property with get/set functions. If you want to access the raw array, it is the same name as the multidimensional version prefixed with an underscore: `_array[0]`. Each array also has built-in constants for the number of elements in each dimension. They follow this pattern: `<array-name>.SIZE_D1` or `<array-name>.SIZE_D2`, etc. You can initialize a multidimensional array, this works in the same way as you would initialize a regular array, regardless of the number of dimensions.
@@ -365,34 +503,6 @@ Limitations:
 - Lists as struct members will only work for single instances of structs (not arrays).
 - You cannot make arrays of structs which have declare constants.
 
-### Constant blocks
-You can create a set of integer constants in a block. The value of the constants can optionally be automatic, whereas by default the first is 0 and each one after is incremented. There is also an integer array generated, though as usual if you do not use it, the compiler will remove it when 'Optimize compiled code' is enabled.
-
-```
-const colours
-    WHITE := 9FFFFFFh
-    BLACK := 9000000h
-    RED   := 9FF0000h
-    GREEN := 900FF00h
-    BLUE  := 90000FFh
-end const
-
-message(colours.SIZE) // How many elements are in colours.
-message(colours.BLACK)
-message(colours[0]) 
-
-const types
-    SEQUENCER // Auto-generated 0
-    LFO       // Auto-generated 1
-    GRID      // Auto-generated 2
-end const
-
-declare read ui_slider slider(0, types.SIZE - 1)
-
-if slider = types.SEQUENCER
-    message(slider)
-end if
-```
 
 ### Variable Persistence Shorthand
 There are three new keywords that can be used when declaring a variable as a handy way of setting the persistence.
@@ -408,7 +518,6 @@ declare pers ui_switch mySwitch
 declare read ui_slider sliders[20] (0, 100)
 declare instpers selected_tab
 ```
-
 
 
 ### Array Concatenation
@@ -465,111 +574,6 @@ for i := 0 to num_elements(volumeSliders) - 1
 end for
 ```
 
-### Iterate Macros
-New command for iterating a macro in a similar way to a `for` loop. This is primarily useful in situations where Kontakt forces you to use a UI variable name instead of a UI ID number. First create a macro with one integer argument. Then use `iterate_macro()` command somewhere in your code to execute the macro a given number of times. The number of times is set in the same way a 'for' loop works. Note that if you set the range for iterating the macro in an invalid way (for example, minimum value is larger than maximum value), the macro simply won't be iterated at all!
-
-```
-define NUM_MENUS := 5
-
-on init
-    declare pers ui_menu menus[NUM_MENUS]
-    macro addMenuItems(#n#)
-        add_menu_item(menus#n#, "Item1", 0)
-    end macro
-
-    iterate_macro(addMenuItems) := 0 to NUM_MENUS - 1
-end on 
-
-macro macroCallbacks(#n#)
-    on ui_control(menus#n#)
-        message(menus#n#)
-    end on
-end macro
-
-iterate_macro(macroCallbacks) := 0 to NUM_MENUS - 1
-```
-
-There is a also short way of iterating a one line macro. Simply put the line you wish to repeat in the brackets of the iterate_macro() command, and use token `#n#` to show the places where you want numbers to be substituted. At least one such token must be found to use this functionality.
-
-```
-define NUM_MENUS := 20
-declare ui_menu menus[NUM_MENUS]
-iterate_macro(add_menu_item(menus#n#, "Item", 0)) := 0 to NUM_MENUS - 1
-```
-
-Since version 1.12.0 there is now also `iterate_post_macro()`, which is a variant of `iterate_macro()` that is executed after the compiler expands all macros. This means that we can use macro arguments instead of define constants, allowing more flexible repeatable structures. For example:
-
-```
-iterate_post_macro(declare ui_button #n#) := #start# to #end#
-```
-
-
-### Literate Macros
-There is a related function to `iterate_macro()` called `literate_macro()` which iterates with a list of literal strings instead of with numbers. These literal strings are used by the function to call a macro multiple times, every time using a different string as the argument. In similar fashion to the `iterate_macro()` function, you first need to create a macro with one argument, but this time the argument is text replacement. The function expects a list of comma-separated strings - it is often useful to define this beforehand. This function also has a shorthand for one line macros, this time using `#l#` as the token instead of `#n#`. However, `#n#` token can still be used in one line literate macros, to use the ordinal number of the literal as an argument.
-
-```
-define SLIDER_NAMES := volume, pan, tune
-
-on init
-    literate_macro(declare ui_slider #l#_slider (0, 100)) on SLIDER_NAMES
-    literate_macro(message(#l#)) on "s1", "s2", "s3"
-end on
-
-macro sliderCallbacks(#name#)
-    on ui_control(#name#_slider)
-        message(#name#_slider)
-    end on
-end macro
-
-literate_macro(sliderCallbacks) on SLIDER_NAMES
-
-macro sliderCallbacks2(#arg1#, #arg2#)
-    on ui_control(#arg1#_slider)
-        message("Slider #arg1# has ID #arg2#")
-    end on
-end macro
-
-literate_macro(sliderCallbacks2(#l#, #n#)) on SLIDER_NAMES
-
-```
-
-Since version 1.12.0 there is now also `literate_post_macro()`, which is a variant of `literate_macro()` that is executed after the compiler expands all macros. This means that we can use macro arguments instead of define constants, allowing more flexible repeatable structures. For example:
-
-```
-literate_post_macro(declare #l#) on #obj#.CONTROLS
-```
-
-Since version 1.18.0 it is now possible to append or prepend literal entries to an existing define macro by using operators `+=` for appending, and `=+` for prepending. For example:
-
-```
-define FOO := age
-define FOO += height
-define FOO += weight
-
-define FOO =+ name, surname
-
-on init
-    literate_macro(declare #l#) on FOO
-    literate_macro(message(#l#)) on FOO
-end on
-```
-
-This will produce the following output:
-
-```
-on init
-    declare $name
-    declare $surname
-    declare $age
-    declare $height
-    declare $weight
-    message($name)
-    message($surname)
-    message($age)
-    message($height)
-    message($weight)
-end on
-```
 
 ### Automatic Number Incrementer
 There is now a built-in text replacement macro for incrementing a number over lines of code. Each new line the macro will be incremented by an amount specified. The syntax to start the incrementer is `START_INC(text, startNum, stepNum)`. You can then end the incrementer with `END_INC`. The incrementer is substituted after normal macros are made, this makes it slightly more powerful than just a list of numbers in the source.
