@@ -5,10 +5,11 @@
   * [Number Types](#number-types)
   * [Less Constrained Variable Initialization](#less-constrained-variable-initialization)
   * [String Array Improvements](#string-array-improvements)
+  * [Control And Event Parameter Shorthands](#control-and-event-parameter-shorthands)
   * [Automatic Array Size](#automatic-array-size)
   * [Miscellaneous](#miscellaneous)
 - [New Features](#new-features)
-  * [New pragma directives](#new-pragma-directives)
+  * [New Pragma Directives](#new-pragma-directives)
   * [Creator Tools GUI Designer support](#creator-tools-gui-designer-support)
   * [Define Macros](#define-macros)
   * [Iterate Macros](#iterate-macros)
@@ -27,7 +28,8 @@
 
 A set of new functions that make programming in KSP easier have been added to the compiler. These functions are part of the preprocessor, which occurs near the beginning of the compiling process. Syntax highlighting for these new commands has been included. These new additions will not negatively affect any of your current scripts. It is highly recommended that the 'Optimize compliled code' compiler option is turned on! It is also recommended that you only use the variable prefixes `!%$@` when you have to.
 
-### Processing order of the preprocessor 
+### Processing order of the preprocessor
+
 This list isn't completely comprehensive, but it should give a good overview of the order in which the preprocessor performs it's functions. It is perhaps useful to have this knowledge so macros can be better utilised.
 
 - Firstly, code is imported from other files where the import command is used.
@@ -40,10 +42,10 @@ This list isn't completely comprehensive, but it should give a good overview of 
 - All other preprocessor functions (UI arrays, lists, open size arrays, constant blocks, concat, etc.).
 - Regular declare const variables are substituted into literals (if 'Optimize compliled code' is enabled).
 
-
 ## Syntax Improvements
 
 ### Comments
+
 Use `//` to start a comment. Unlike the default `{}` comments, these comments always finish at
 the end of a line. `{}` comments still work as they used to. Sublime hotkey <kbd>Ctrl</kbd><kbd>/</kbd> will now use `//`, and block comment hotkey <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>/</kbd> will use `{}`.
 
@@ -52,7 +54,9 @@ Note that you should **not** use `//` comments within inlined array initializers
 There is also a new variant for block comment, `/* */`, like in C/C++.
 
 ### Number Types
+
 SublimeKSP offers these ways to write numbers in hex and binary formats:
+
 ```
 declare a
 a := 0x77AAFF // sets a to 77AAFF, or 7842559
@@ -61,27 +65,64 @@ a := 1100b // LSB-right, sets a to 12
 a := b1100 // LSB-left, sets a to 3
 ```
 
-### Less Constrained Variable Initialization 
+### Less Constrained Variable Initialization
+
 You can now always assign a value to a variable on the same line you declare it, whereas before you could only do this with constants and integer variables initialized with literals or constants.
+
 ```
 declare modID := find_mod(0, "lfo")
 declare @string := "text"
 ```
+
 ### String Array Improvements
+
 You can now declare and initialize a string array on the same line, like you would an integer array. If you initialize it with one string only, the whole array will contain that same string.
+
 ```
 declare !textArray[2] := ("string1", "string2") 
 declare !textArray2[15] := ("initial text") // All 15 elements will be "initial text"
 ```
+
+### Control And Event Parameter Shorthands
+
+It is now possible to use a shorthand syntax for getting and setting control and event parameters. For example:
+
+```
+ui_or_ui_id -> param := value // setting a value
+message(ui_or_ui_id -> param) // getting a value
+```
+
+`param` is the last part of the control or event parameter constant. For example, `hide` for `$CONTROL_PAR_HIDE` or `value` for `$CONTROL_PAR_VALUE`. `ui_or_ui_id` can either be an ID of the UI control, or its actual name.
+
+For control parameters, there are several aliases available, as well, listed below:
+
+```
+foo -> x := value // instead of foo -> pos_x := value
+foo -> y := value // instead of foo -> pos_y := value
+foo -> default := value // instead of foo -> default_value := value
+message(foo -> min) // instead of message(foo -> min_value)
+message(foo -> max) // instead of message(foo -> max_value)
+```
+
+For `$EVENT_PAR_0 ... $EVENT_PAR_3`, there is an exception to the rule of taking the last part of the constant name - you *have* to use the "par" part, like so:
+
+```
+    event_id -> par_0 := value // event_id -> 0 := value will NOT work!
+```
+
 ### Automatic Array Size
+
 When you declare an array and initialize its elements on the same line, it is now optional to include
 the array size. You can access a constant for the size later on in your script with `arrayName.SIZE`.
+
 ```
 declare myArray[] := (79, 34, 22)
 declare !strings[] := ("s1", "s2")
 message(myArray.SIZE) // message(3)
 ```
+
 ### Miscellaneous
+
 Compiled code now contains a comment with the time and date it was compiled on.
 
 Built-in defines were added that allow you to use time and date in various formats as strings directly in your code. They are:
