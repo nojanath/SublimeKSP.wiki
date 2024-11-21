@@ -104,7 +104,7 @@ message(foo -> min) // instead of message(foo -> min_value)
 message(foo -> max) // instead of message(foo -> max_value)
 ```
 
-For `$EVENT_PAR_0 ... $EVENT_PAR_3`, there is an exception to the rule of taking the last part of the constant name - you *have* to use the "par" part, like so:
+For `$EVENT_PAR_0 ... $EVENT_PAR_3`, there is an exception to the rule of taking the last part of the constant name - you *have* to use the `PAR_` part, like so:
 
 ```
     event_id -> par_0 := value // event_id -> 0 := value will NOT work!
@@ -185,8 +185,10 @@ There is a new macro type called the 'define' macro. Defines are a way to do tex
 Some important things to note about defines:
 - Defines will substitute anything - variable names, Kontakt functions, etc. Because of this, it is very important to use unique names for them. Using capital letters for the name is a good idea.
 - They are just simple text substitutions, they have no concept of the script's structure. If you create a define in a regular macro (or any location), it will still exist regardless of whether the macro is called or not.
+- Defines can be combined with `USE_CODE_IF` conditions to create advanced conditional behaviors, such as calling different functions or using different variables.
 - If you assign a math expression to a define, wrap it in brackets. Defines will try and evaluate any math expressions, however if i.e. the expression contains a `declare const` it will not be able to, therefore brackets are needed in order for it to behave correctly.
-- Don't use symbol prefixes for defines `!%$@`.
+- Don't use symbol prefixes for defines `$~@%?!`.
+
 ```
 define NUM := 20
 define VALUE := (20 / 3)
