@@ -70,6 +70,8 @@ The path specified after the `import` keyword can be one of the following:
 - folder (in which case all files with .ksp extension within that folder will be imported, in order)
 - URL (`http://` or `https://`)
 
+Pressing <key>Opt</key><key>O</key> (macOS) or <key>Alt</key><key>O</key> (Windows) when the text input cursor is focused on the line which imports a whole folder will open all .ksp files within that folder in a new Sublime Text window.
+
 
 ## Pragma
 
@@ -898,9 +900,9 @@ $z := %p[$sp - 1]
 Note how `x` and `y` are both passed in and out of the stack `%p`, whereas `z` is only passed out. Normally, you would use a return value declared using the `-> result` syntax instead of the `out` keyword like this. However, `out` is useful in case you want to return multiple values from a function.
 
 
-## Function overriding
+## Function Overriding
 
-Any function type (native, inlined, taskfunc) can be overridden by using the `override` keyword. If you have two or more functions with the same name, the function with the `override` keyword will take priority. This keyword goes at the end of the function declaration line.
+This syntax extension allows _any_ function type (built-in KSP functions, native callable user functions, inlined functions, taskfuncs) can be overridden by using the `override` keyword. If you have two or more functions with the same name, the function with the `override` keyword will take priority. This keyword goes at the end of the function declaration line.
 
 <table><tr><th>&nbsp;<img width="175px">SublimeKSP<img width="175px">&nbsp;</th></tr>
 <tr><td>
@@ -1049,6 +1051,43 @@ end on
 
 on ui_control($active)
     message("Value: " & $active)
+end on
+```
+
+</td></tr></table>
+
+Macros can also be overloaded. This means that two or more macros that have the same name, but different bodies, can be executed based on the number of arguments they have.
+
+<table><tr><th>&nbsp;<img width="100px">SublimeKSP<img width="100px">&nbsp;</th><th>&nbsp;<img width="100px">KSP<img width="100px">&nbsp;</th></tr>
+<tr><td valign="top">
+
+```
+macro mul(#a#, #b#)
+    #a# * #b#
+end macro
+
+macro mul(#a#, #b#, #c#)
+    #a# * #b# * #c#
+end macro
+
+macro mul(#a#, #b#, #c#, #d#)
+    #a# * #b# * #c# * #d#
+end macro
+
+on init
+    message(mul(2, 3))
+    message(mul(4, 5, 6))
+    message(mul(7, 8, 9, 10))
+end on
+```
+
+</td><td valign="top">
+
+```
+on init
+    message(6)
+    message(120)
+    message(5040)
 end on
 ```
 
