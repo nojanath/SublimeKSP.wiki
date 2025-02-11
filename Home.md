@@ -39,95 +39,23 @@ There is also a new variant for block comment, `/* */`, like in C/C++, and for a
 
 This is an extension of the standard KSP block comment. If you type a line of code like this (mind the whitespace after opening and before closing parentheses!):
 
+<table><tr><th>&nbsp;<img width="175px">SublimeKSP<img width="175px">&nbsp;</th></tr>
+<tr><td>
+
 ```
 {{ THIS IS A CERTAIN CODE SECTION }}
 ```
 
+</td></tr></table>
+
 SublimeKSP extension will recognize this as a user-defined code section and show it in Sublime Text's symbol list (<kbd>Cmd</kbd><kbd>R</kbd> on macOS or <kbd>Ctrl</kbd><kbd>R</kbd> on Windows) with the name you specified between the double squiggly parentheses.
 
-## Variable Prefixes Are (Mostly) Optional
+## Number Formats
 
-In standard KSP, it is mandatory to prefix variables with one of the following characters: `$`, `%`, `~`, `?`, `@`, `!` in order to specify their type. With the extended syntax, this is not necessary for integer types (`$`, `%`). For real (`~`, `?`) and string (`@`, `!`) types, prefix is mandatory only on the declaration line. Prefixes can be omitted completely once the variables have been declared (see the last line in the example below).
+The extended syntax offers the following additional ways to write numbers in hexadecimal and binary formats:
 
-<table><tr><th>&nbsp;<img width="150px">KSP<img width="150px">&nbsp;</th><th>&nbsp;<img width="175px">SublimeKSP<img width="175px">&nbsp;</th></tr>
+<table><tr><th>&nbsp;<img width="175px">SublimeKSP<img width="175px">&nbsp;</th></tr>
 <tr><td>
-
-```
-declare $x := $a + $b + $c
-declare %list[4]
-declare @name
-@name := "sustains"
-```
-
-</td><td>
-
-```
-declare x := a + b + c
-declare list[4] 
-declare @name  
-name := 'sustains'
-```
-
-</td></tr></table>
-
-## Less Constrained Variable Initialization
-
-You can now always assign a value to a variable on the same line you declare it, whereas before you could only do this with constants and scalar variables initialized with literals or constants.
-
-<table><tr><th>&nbsp;<img width="150px">KSP<img width="150px">&nbsp;</th><th>&nbsp;<img width="175px">SublimeKSP<img width="175px">&nbsp;</th></tr>
-<tr><td>
-
-```
-declare $modID
-$modID := find_mod(0, "lfo")
-declare @string
-@string := "text"
-```
-
-</td><td valign="top">
-
-```
-declare modID := find_mod(0, "lfo")
-declare @string := "text"
-```
-
-</td></tr></table>
-
-## String Array Improvements
-
-You can now declare and initialize a string array on the same line, like you would an integer or real array. If you initialize it with one string only, the whole array will contain that same string.
-
-<table><tr><th>&nbsp;<img width="150px">KSP<img width="150px">&nbsp;</th><th>&nbsp;<img width="175px">SublimeKSP<img width="175px">&nbsp;</th></tr>
-<tr><td>
-
-```
-declare $i
-
-declare !textArray[2]
-!textArray[0] := "string 1"
-!textArray[1] := "string 2"
-
-declare !textArray2[15]
-
-$i := 0
-while ($i < num_elements(!textArray2))
-    !textArray2[$i] := "initial text"
-    inc($i)
-end while
-```
-
-</td><td valign="top">
-
-```
-declare !textArray[2] := ("string 1", "string 2") 
-declare !textArray2[15] := ("initial text")
-```
-
-</td></tr></table>
-
-## Number Types
-
-SublimeKSP offers the following additional ways to write numbers in hexadecimal and binary formats:
 
 ```
 declare a
@@ -135,6 +63,8 @@ a := 0x77AAFF // assigns 77AAFF, or 7842559 decimal
 a := 1100b    // LSB-right, assigns 12 decimal
 a := b1100    // LSB-left, assigns 3 decimal
 ```
+
+</td></tr></table>
 
 ## Optional Parentheses in Control Flow and Loop Statements
 
@@ -290,6 +220,177 @@ select x
     else
         // ...
 end select
+```
+
+</td></tr></table>
+
+## Variable Prefixes Are (Mostly) Optional
+
+In standard KSP, it is mandatory to prefix variables with one of the following characters: `$`, `%`, `~`, `?`, `@`, `!` in order to specify their type. With the extended syntax, this is not necessary for integer types (`$`, `%`). For real (`~`, `?`) and string (`@`, `!`) types, prefix is mandatory only on the declaration line. Prefixes can be omitted completely once the variables have been declared (see the last line in the example below).
+
+<table><tr><th>&nbsp;<img width="150px">KSP<img width="150px">&nbsp;</th><th>&nbsp;<img width="175px">SublimeKSP<img width="175px">&nbsp;</th></tr>
+<tr><td>
+
+```
+declare $x := $a + $b + $c
+declare %list[4]
+declare @name
+@name := "sustains"
+```
+
+</td><td>
+
+```
+declare x := a + b + c
+declare list[4] 
+declare @name  
+name := 'sustains'
+```
+
+</td></tr></table>
+
+## Less Constrained Variable Initialization
+
+You can now always assign a value to a variable on the same line you declare it, whereas before you could only do this with constants and scalar variables initialized with literals or constants.
+
+<table><tr><th>&nbsp;<img width="150px">KSP<img width="150px">&nbsp;</th><th>&nbsp;<img width="175px">SublimeKSP<img width="175px">&nbsp;</th></tr>
+<tr><td>
+
+```
+declare $modID
+$modID := find_mod(0, "lfo")
+declare @string
+@string := "text"
+```
+
+</td><td valign="top">
+
+```
+declare modID := find_mod(0, "lfo")
+declare @string := "text"
+```
+
+</td></tr></table>
+
+## Variable Persistence Shorthand
+
+There are three new keywords that can be used when declaring a variable as a handy way of setting the persistence.
+
+The first is `pers` which is the same as writing `make_persistent()` in the next line.
+The second is `read` which is the same as writing `make_persistent()` and then `read_persistent_var()` in the following two lines.
+The third is `instpers` which is the same as writing `make_instr_persistent()` in the next line.
+
+
+<table><tr><th>&nbsp;<img width="125px">KSP<img width="125px">&nbsp;</th><th>&nbsp;<img width="125px">SublimeKSP<img width="125px">&nbsp;</th></tr>
+<tr><td>
+
+```
+declare $var
+make_persistent($var)
+
+declare %arr[10]
+make_persistent(%arr)
+
+declare ui_switch $sw1
+make_persistent($sw1)
+read_persistent_var($sw1)
+
+declare $selected_tab
+make_instr_persistent($selected_tab)
+```
+
+</td><td valign="top">
+
+```
+declare pers var
+declare pers arr[10]
+declare read ui_switch sw1
+declare instpers selected_tab
+```
+
+</td></tr></table>
+
+## String Array Improvements
+
+You can now declare and initialize a string array on the same line, like you would an integer or real array. If you initialize it with one string only, the whole array will contain that same string.
+
+<table><tr><th>&nbsp;<img width="150px">KSP<img width="150px">&nbsp;</th><th>&nbsp;<img width="175px">SublimeKSP<img width="175px">&nbsp;</th></tr>
+<tr><td>
+
+```
+declare $i
+
+declare !textArray[2]
+!textArray[0] := "string 1"
+!textArray[1] := "string 2"
+
+declare !textArray2[15]
+
+$i := 0
+while ($i < num_elements(!textArray2))
+    !textArray2[$i] := "initial text"
+    inc($i)
+end while
+```
+
+</td><td valign="top">
+
+```
+declare !textArray[2] := ("string 1", "string 2") 
+declare !textArray2[15] := ("initial text")
+```
+
+</td></tr></table>
+
+## Automatic Array Size
+
+When you declare an array and initialize its elements on the same line, it is now optional to include the array size. You can access the size of the array later in your code with `arrayName.SIZE`.
+
+<table><tr><th>&nbsp;<img width="150px">SublimeKSP<img width="150px">&nbsp;</th></tr>
+<tr><td>
+
+```
+declare myArray[] := (79, 34, 22, 58)
+declare !strings[] := ("foo", "bar")
+message(myArray.SIZE)    // message(4)
+```
+
+</td></tr></table>
+
+## Constant blocks
+You can declare a set of integer constants in a block. This is similar to enums in C/C++, in a way. The value of the constants can optionally be automatic, whereby the first one has a value of 0 and each one declared afterwards is incremented. An integer array with the name of the constant block is also generated, though as usual if you do not use it, the compiler will remove it when `Optimize Compiled Code` option is enabled.
+
+<table><tr><th>SublimeKSP</th></tr>
+<tr><td>
+
+```
+{{ EXAMPLE 1 }}
+
+const colours
+    WHITE := 0xFFFFFF
+    BLACK := 0x000000
+    RED   := 0xFF0000
+    GREEN := 0x00FF00
+    BLUE  := 0x0000FF
+end const
+
+message(colours.SIZE)    // How many elements are in colours.
+message(colours.BLACK)   // message(0)
+message(colours[0])      // message(16777215)
+
+{{ EXAMPLE 2 }}
+
+const types
+    SEQUENCER    // Auto-generated 0
+    LFO          // Auto-generated 1
+    GRID         // Auto-generated 2
+end const
+
+declare read ui_slider slider(0, types.SIZE - 1)
+
+if slider = types.SEQUENCER
+    message(types[slider])
+end if
 ```
 
 </td></tr></table>
