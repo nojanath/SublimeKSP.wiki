@@ -695,3 +695,53 @@ end on
 ```
 
 </td></tr></table>
+
+Note how the reference to the local variable `r` is changed into the stack reference `%p[$fp + 1]`. This highlights that a local variable of a taskfunc is stored in a place unique to each callback. A local variable of an inlined function on the other hand just gets a unique variable name, but uses global storage (hence the reentrancy problems in that case).
+
+By default arguments are just passed into a function and any changes to their values don't make it out. If you want a parameter to be passed both into and out of a taskfunc, you can prefix it with the keyword `var`. If you want it to only be passed out (as a kind of result variable where the input doesn't matter), you can prefix it with the keyword `out`. An example follows:
+
+<table><tr><th>&nbsp;<img width="175px">SublimeKSP<img width="175px">&nbsp;</th></tr>
+<tr><td>
+
+```
+taskfunc swap_get_max(var a, var b, out max)
+    declare tmp := a
+
+    a := b
+    b := tmp
+
+    if a > b
+        max := a
+    else
+        max := b
+    end if
+end taskfunc
+```
+
+</td></tr></table>
+
+An invocation of `swap_get_max()` ends up compiled like this:
+
+<table><tr><th>&nbsp;<img width="80px">SublimeKSP<img width="80px">&nbsp;</th><th>&nbsp;<img width="100px">KSP<img width="100px">&nbsp;</th></tr>
+<tr><td valign="top">
+
+```
+swap_get_max(x, y, z)
+```
+
+</td><td valign="top">
+
+```
+%p[$sp - 3] := $x
+%p[$sp - 2] := $y
+
+call swap_get_max()
+
+$x := %p[$sp - 3]
+$y := %p[$sp - 2]
+$z := %p[$sp - 1]
+```
+
+</td></tr></table>
+
+Note how `x` and `y` are both passed in and out of the stack `%p`, whereas `z` is only passed out. Normally, you would use a return value declared using the `-> result` syntax instead of the `out` keyword like this. However, `out` is useful in case you want to return multiple values from a function.
