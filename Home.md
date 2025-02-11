@@ -393,6 +393,52 @@ make_instr_persistent($selected_tab)
 </td></tr></table>
 
 
+## Single-quoted Strings
+
+This is a fairly self-explanatory syntax extension. You can now specify a string by using single quotes (`''`) instead of double quotes (`""`). Note that you need to escape _both_ single and double quote characters, if you want to use them in a single-quoted string!
+
+<table><tr><th>SublimeKSP</th></tr>
+<tr><td>
+
+```
+declare @str := 'This is my string which also has a \"quote\"!'
+```
+
+</td></tr></table>
+
+
+## F-Strings
+
+This extended syntax was inspired by the similar functionality found in Python language. F-strings (formatted strings) allow for much more simplified string interpolation and concatenation, and they can also inject arbitrary code expressions in the same way. To specify an f-string, simply place an `f` in front of a single-quoted string. To inject arbitrary code, use the angle brackets `<>` around the expression:
+
+<table><tr><th>SublimeKSP</th><th>KSP</th></tr>
+</td><td valign="top">
+
+```
+on init
+    declare a := random(0, 100)
+
+    message(f'Hello World! The value of variable a is <a>!')
+    message(f'And the random number I\'m thinking of right now is <random(-100, 100)> :)')
+end on
+```
+
+</td><td valign="top">
+
+```
+on init
+    declare $a
+    $a := random(0,100)
+    message("Hello World! The value of variable a is " & $a & "!")
+    message("And the random number I'm thinking of right now is " & random(-100,100) & " :)")
+end on
+```
+
+</td></tr></table>
+
+
+
+
 ## String Array Improvements
 
 You can now declare and initialize a string array on the same line, like you would an integer or real array. If you initialize it with one string only, the whole array will contain that same string.
