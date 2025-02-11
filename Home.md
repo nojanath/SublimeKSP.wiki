@@ -310,6 +310,49 @@ declare instpers selected_tab
 
 </td></tr></table>
 
+## Families
+
+With standard KSP there is no good way to organize variables, so there tends to be a huge list of variable declarations in the `on init` callback, which makes it hard to know what is used where. With the extended syntax you can now declare variables which belong to the same category in a family, and then refer to them by using `family.variable` construct. This will make variable names somewhat longer, but makes it easier to quickly grasp what a variable is used for. In the compiled script, dots are replaced by two underscores.
+
+Note that after the declaration of a variable inside a family you **always** have to use the fully qualified name to refer to it. For example, in the declaration of `keys` array below, one has to use `keyswitch.N` instead of just `N`. It is also possible to nest families
+
+<table><tr><th>&nbsp;<img width="150px">KSP<img width="150px">&nbsp;</th><th>&nbsp;<img width="150px">SublimeKSP<img width="150px">&nbsp;</th></tr>
+<tr><td>
+
+```
+on init
+    { family keyswitch }
+    declare const $keyswitch__N := 10
+    declare $keyswitch__current
+
+    declare %keyswitch__keys[$keyswitch__N]
+end on
+
+on note
+    $keyswitch__current := search(%keyswitch__keys, $EVENT_NOTE)
+end on
+```
+
+</td>
+<td valign="top">
+
+```
+on init
+    family keyswitch
+      declare const N := 10
+
+      declare current
+      declare keys[keyswitch.N]
+    end family
+end on
+
+on note
+    keyswitch.current := search(keyswitch.keys, EVENT_NOTE)
+end on
+```
+
+</td></tr></table>
+
 ## String Array Improvements
 
 You can now declare and initialize a string array on the same line, like you would an integer or real array. If you initialize it with one string only, the whole array will contain that same string.
