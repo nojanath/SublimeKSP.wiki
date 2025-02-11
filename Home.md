@@ -546,7 +546,7 @@ end on
 
 </td></tr></table>
 
-Let's compare the uncompiled and compiled code. All invocations of inlined functions are replaced by the body of the function upon compilation. Note how the arguments are inserted into the compiled code: any occurence of `value`, `min` and `max` in the function body is replaced by the arguments `velocity`, `1` and `127` respectively. It is possible to call another function within the body of a function, but since the body of every function has to be inlined at some point, it is not allowed for a function to directly or indirectly call itself (recursion).
+Let's compare the raw and compiled code. All invocations of inlined functions are replaced by the body of the function upon compilation. Note how the arguments are inserted into the compiled code: any occurence of `value`, `min` and `max` in the function body is replaced by the arguments `velocity`, `1` and `127` respectively. It is possible to call another function within the body of a function, but since the body of every function has to be inlined at some point, it is not allowed for a function to directly or indirectly call itself (recursion).
 
 If you declare a variable inside a function, it is by default considered **local** to that function. This means that the function has its own copy of the variable, so even if a variable with the same name was declared in `on init` or some other function, they won't interfere with each other. Local variables are prefixed with an underscore upon compilation (see $_tmp in the example below). If you want a variable declared inside a function to be accessible outside of it, you can either declare it using `global` keyword, e.g. `declare global x`, or make sure the function name starts with `on_init` - all variables declared inside that function will implicitly be considered global!
 
@@ -696,8 +696,9 @@ on init
     declare $x
 end on
 
+{ added by TCM }
 function _twait()
-    { added by TCM }
+    { ... }
 end function
 
 function get_random_value()
@@ -779,6 +780,25 @@ $z := %p[$sp - 1]
 
 Note how `x` and `y` are both passed in and out of the stack `%p`, whereas `z` is only passed out. Normally, you would use a return value declared using the `-> result` syntax instead of the `out` keyword like this. However, `out` is useful in case you want to return multiple values from a function.
 
+
+## Function overriding
+
+Any function type (native, inlined, taskfunc) can be overridden by using the `override` keyword. If you have two or more functions with the same name, the function with the `override` keyword will take priority. This keyword goes at the end of the function declaration line.
+
+<table><tr><th>&nbsp;<img width="175px">SublimeKSP<img width="175px">&nbsp;</th></tr>
+<tr><td>
+
+```
+function foo()
+    // this one won't be used
+end function
+
+function foo() override
+    // this one will be used instead 
+end taskfunc
+```
+
+</td></tr></table>
 
 ## Properties
 
@@ -1095,6 +1115,32 @@ on init
     message($height)
     message($weight)
 end on
+```
+
+</td></tr></table>
+
+
+## Built-in Defines
+
+Extended syntax contains built-in defines which allow you to use the compilation date and time in various formats directly in your code, as strings. They are:
+
+<table><tr><th>SublimeKSP</th></tr>
+<tr><td>
+
+```
+__SEC__
+__MIN__
+__HOUR__
+__HOUR12__
+__AMPM__
+__DAY__
+__MONTH__
+__YEAR__
+__YEAR2__
+__LOCALE_MONTH__
+__LOCALE_MONTH_ABBR__
+__LOCALE_DATE__
+__LOCALE_TIME__
 ```
 
 </td></tr></table>
