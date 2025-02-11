@@ -20,7 +20,7 @@ Here are some quick tips to get acquainted with the basic workflow in Sublime Te
 
 - Press <kbd>Tab</kbd> to autocomplete the current variable or function name, or insert a snippet. Press <kbd>Cmd</kbd><kbd>Space</kbd> (macOS) or <kbd>Ctrl</kbd><kbd>Space</kbd> (Windows) to show the autocomplete menu.
 
-- Press <kbd>Cmd</kbd><kbd>R</kbd> (macOS) or <kbd>Ctrl</kbd><kbd>R</kbd> (Windows) in order to show an overview of all functions, callbacks, [constant blocks](#constant-block), [families](#families), and [sections](#user-defined-code-sections) in the script (this is called a "symbol list" in Sublime Text). Start typing a partial name of a symbol (the list is fuzzy searched) and press <kbd>Enter</kbd> to jump to it.
+- Press <kbd>Cmd</kbd><kbd>R</kbd> (macOS) or <kbd>Ctrl</kbd><kbd>R</kbd> (Windows) in order to show an overview of all functions, callbacks, [constant blocks](#constant-block), [families](#family), and [sections](#user-defined-code-sections) in the script (this is called a "symbol list" in Sublime Text). Start typing a partial name of a symbol (the list is fuzzy searched) and press <kbd>Enter</kbd> to jump to it.
 
 - Press <kbd>Cmd</kbd><kbd>K</kbd> (macOS) and/or <kbd>F5</kbd> on Windows in order to compile your script. The `save_compiled_source` pragma directive also accepts relative paths, which might be useful to know.
 
@@ -322,7 +322,7 @@ make_instr_persistent($selected_tab)
 </td></tr></table>
 
 
-## Families
+## Family
 
 With standard KSP there is no good way to organize variables, so there tends to be a huge list of variable declarations in the `on init` callback, which makes it hard to know what is used where. With the extended syntax you can now declare variables which belong to the same category in a family, and then refer to them by using `family.variable` construct. This will make variable names somewhat longer, but makes it easier to quickly grasp what a variable is used for. In the compiled script, dots are replaced by two underscores.
 
@@ -415,7 +415,8 @@ message(myArray.SIZE)    // message(4)
 </td></tr></table>
 
 
-## Constant blocks
+## Constant Block
+
 You can declare a set of integer constants in a block. This is similar to enums in C/C++, in a way. The value of the constants can optionally be automatic, whereby the first one has a value of 0 and each one declared afterwards is incremented. An integer array with the name of the constant block is also generated, though as usual if you do not use it, the compiler will remove it when `Optimize Compiled Code` option is enabled.
 
 <table><tr><th>SublimeKSP</th></tr>
