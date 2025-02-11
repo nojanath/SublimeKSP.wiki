@@ -30,6 +30,79 @@ Here are some quick tips to get acquainted with the basic workflow in Sublime Te
 The following sections will explain the various extensions to the native KSP syntax that SublimeKSP allows you to use. There is a lot to go through, so without further ado, let's continue!
 
 
+## Imports
+
+It can be useful to be able to split up a script into separate files. The extended syntax allows you to bring in functions and callbacks from such a script module by using the `import` keyword. The following sample script imports all functions from the file "MyFunctions.ksp", which is assumed to be placed in the same folder as the script importing it. This is equivalent to replacing the `import` statement with the contents of the given file. Importing can be used anywhere in your script, even inside callbacks or functions etc.
+
+<table><tr><th>&nbsp;<img width="100px">SublimeKSP<img width="100px">&nbsp;</th></tr>
+<tr><td valign="top">
+
+```
+import "MyFunctions.txt"
+```
+
+</td></tr></table>
+
+It is also possible to import a module into its own namespace, like in the following example. All variables then need to be prefixed with the given namespace name, followed by the `.` operator (see [families](#families)). Importing modules this way ensures there will be no variable name clashes with variables in the current script.
+
+<table><tr><th>&nbsp;<img width="125px">SublimeKSP<img width="125px">&nbsp;</th></tr>
+<tr><td valign="top">
+
+```
+import "MyFunctions.ksp" as funcs
+
+on init
+    funcs.on_init
+end on
+
+on note
+    funcs.humanization_factor := 40
+    funcs.randomize_note_vel()
+end on
+```
+
+</td></tr></table>
+
+The path specified after the `import` keyword can be one of the following:
+- absolute
+- relative
+- single file
+- folder (in which case all files with .ksp extension within that folder will be imported, in order)
+- URL (`http://` or `https://`)
+
+
+## Pragma
+
+It is possible to control how the compiler operates by using pragma directives. On the surface, it looks like a comment, but it is recognized as a special case by SublimeKSP. Pragmas must be formatted as follows: `{ #pragma <name> <value>}`. These are the currently available pragmas and their usage (:
+
+<table><tr><td>
+
+```
+save_compiled_source "<file-path>"
+preserve_names <variable-name>
+compile_with <compiler-option>
+compile_without <compiler-option>
+
+COMPILER OPTIONS:
+
+remove_whitespace
+compact_variables
+extra_syntax_checks
+optimize_code (if used on its own, it also force-enables extra_syntax_checks!)
+extra_branch_optimization
+add_compile_date
+combine_callbacks
+sanitize_exit_command
+```
+
+</td></tr></table>
+
+`save_compiled_source` instructs the compiler to save the compiled code to a file upon successful compilation. This is useful since it makes it easier to automatically update the script in Kontakt, which since version 4.2 has a feature that lets you link the source code to a certain text file. The path can be absolute or relative (note that in order to make relative paths work, the file has to be saved to disk beforehand!). It is possible to use multiple `save_compiled_source` pragmas in order to save the compiled code to multiple files simultaneously.
+
+`preserve_names` instructs the compiler to exempt the specified variable from name obfuscation (e.g. if you want to use them with the various load/save array KSP functions and want the file names to be intelligible). This pragma only takes one variable as its argument, and variable type specifier is not required.
+
+`compile_with` and `compile_without` forces the script to be compiled with a particular compiler option enabled or disabled. The way this works under the hood is as follows: the compiler is first scanning for all `compile_with` pragmas and collects them, then scans for all `compile_without` pragmas. However if the same compiler option is found twice, only the first match will be taken into account. Effectively, this means that `compile_with` pragmas take precedence over `compile_without` pragmas, and that one should be very careful not to define multiple pragmas for the same compiler option!
+
 ## Comments
 
 You can now use `//` to start a comment. Unlike the default `{}` comments, these comments always finish at the end of the line they were placed. `{}` comments still work as they used to. Sublime Text's line and block comment keyboard bindings will use the appropriate comment type, as well.
