@@ -418,8 +418,8 @@ This extended syntax was inspired by the similar functionality found in Python l
 on init
     declare a := random(0, 100)
 
-    message(f'Hello World! The value of variable a is <a>!')
-    message(f'And the random number I\'m thinking of right now is <random(-100, 100)> :)')
+    message(f'The value of variable a is <a>!')
+    message(f'Number I\'m thinking of right now is <random(-100, 100)> :)')
 end on
 ```
 
@@ -430,7 +430,7 @@ on init
     declare $a
     $a := random(0,100)
     message("Hello World! The value of variable a is " & $a & "!")
-    message("And the random number I'm thinking of right now is " & random(-100,100) & " :)")
+    message("Number I'm thinking of right now is " & random(-100,100) & " :)")
 end on
 ```
 
