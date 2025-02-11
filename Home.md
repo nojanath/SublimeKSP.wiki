@@ -20,7 +20,7 @@ Here are some quick tips to get acquainted with the basic workflow in Sublime Te
 
 - Press <kbd>Tab</kbd> to autocomplete the current variable or function name, or insert a snippet. Press <kbd>Cmd</kbd><kbd>Space</kbd> (macOS) or <kbd>Ctrl</kbd><kbd>Space</kbd> (Windows) to show the autocomplete menu.
 
-- Press <kbd>Cmd</kbd><kbd>R</kbd> (macOS) or <kbd>Ctrl</kbd><kbd>R</kbd> (Windows) in order to show an overview of the functions, families, callbacks and [sections](#user-defined-code-sections) (this is called a "symbol list" in Sublime Text). Start typing the name and press <kbd>Enter</kbd> to jump to the selected entity.
+- Press <kbd>Cmd</kbd><kbd>R</kbd> (macOS) or <kbd>Ctrl</kbd><kbd>R</kbd> (Windows) in order to show an overview of all functions, callbacks, [constant blocks](#constant-block), [families](#families), and [sections](#user-defined-code-sections) in the script (this is called a "symbol list" in Sublime Text). Start typing a partial name of a symbol (the list is fuzzy searched) and press <kbd>Enter</kbd> to jump to it.
 
 - Press <kbd>Cmd</kbd><kbd>K</kbd> (macOS) and/or <kbd>F5</kbd> on Windows in order to compile your script. The `save_compiled_source` pragma directive also accepts relative paths, which might be useful to know.
 
@@ -458,7 +458,7 @@ end if
 
 In addition to the natively supported user functions that standard KSP supports (we will refer to them as "native functions"), the extended syntax adds support for inlined functions. User-defined functions in standard KSP do not support arguments nor return values, and certain built-in functions like `allow_group()` cannot be used within them. Kontakt also has some restrictions on the order in which functions are declared, but SublimeKSP compiler will automatically reorder the function definitions in the compiled code.
 
-Inlined functions are declared similarily to native functions. However, you can optionally add arguments and a return value. These functions are invoked using essentially the same syntax as for native functions, but without the `call` keyword. If the function has a return value, you can invoke it in any expression, albeit with one limitation: if the body of the function definition consists of more than one line, then that function can only be invoked as the single thing on the right hand side of an assignment, e. g. `y := myfunc(4, x)`. A function with return value and no arguments needs to be invoked like this: `y := myfunc()`. The empty parentheses are needed for syntax colorion, in order to distinguish the function call from an ordinary variable reference.
+Inlined functions are declared similarily to native functions. However, you can optionally add arguments and a return value. These functions are invoked using essentially the same syntax as for native functions, but without the `call` keyword. If the function has a return value, you can invoke it in any expression, albeit with one limitation: if the body of the function definition consists of more than one line, then that function can only be invoked as the single thing on the right hand side of an assignment, e.g. `y := myfunc(4, x)`. A function with return value and no arguments needs to be invoked like this: `y := myfunc()`. The empty parentheses are needed for syntax colorion, in order to distinguish the function call from an ordinary variable reference.
 
 Note that the very same function definition can be inlined in one place and called as if it were a native function in another place. By deciding whether to use the `call` keyword or not, you decide whether the function should be inlined or outright called. Of course, if the function uses the extended functionality like arguments and return value, and you attempt to call it as if it were a native function, you will get a compilation error.
 
@@ -745,3 +745,323 @@ $z := %p[$sp - 1]
 </td></tr></table>
 
 Note how `x` and `y` are both passed in and out of the stack `%p`, whereas `z` is only passed out. Normally, you would use a return value declared using the `-> result` syntax instead of the `out` keyword like this. However, `out` is useful in case you want to return multiple values from a function.
+
+
+## Properties
+
+Properties can be considered as sort of "pseudo-variables". When you use the name of the property inside of an expression, the property reference is replaced with an inline invocation of the `get()` function of the property. When you use the name of the property on the left hand side of an assignment, the `set()` function of the property is invoked inline, and the right hand side expression is passed as an argument to it.
+
+<table><tr><th>&nbsp;<img width="100px">SublimeKSP<img width="100px">&nbsp;</th><th>&nbsp;<img width="100px">KSP<img width="100px">&nbsp;</th></tr>
+<tr><td valign="top">
+
+```
+on init
+    property volume
+        function get() -> result
+            result := get_engine_par(ENGINE_PAR_VOLUME, 1, -1, -1)
+        end function
+
+        function set(value)
+            set_engine_par(ENGINE_PAR_VOLUME, value, -1, -1, -1)
+        end function
+    end property
+
+    // invokes get() function
+    message('Volume: ' & volume)
+
+    // invokes set() function
+    volume := 500000
+end on
+```
+
+</td><td valign="top">
+
+```
+on init
+    message("Volume: " & get_engine_par($ENGINE_PAR_VOLUME, -1, -1, -1))
+    set_engine_par($ENGINE_PAR_VOLUME, 500000, -1, -1, -1)
+end on
+```
+
+</td></tr></table>
+
+You can also make properties that behave like array variables - even with more than one index. For example:
+
+<table><tr><th>&nbsp;<img width="100px">SublimeKSP<img width="100px">&nbsp;</th></tr>
+<tr><td valign="top">
+
+```
+declare data[100]  // 10 rows, 10 columns
+
+property matrix
+    function get(x, y) -> result
+        result := data[x * 10 + y]
+    end function
+
+    function set(x, y, value)
+        data[x * 10 + y] := value
+    end function
+end property
+
+matrix[4, 5] := 10
+```
+
+</td></tr></table>
+
+If multiple indices are used, they are separated by a comma as in the example above. The indices are automatically paired up with the arguments of `get()` and `set()` functions from left to right. The last parameter of the `set()` function is always the value to be set. Note that it is technically possible to pass `matrix[0]` (the first column) as an actual argument to the property, and then within the function add a second reference to the row.
+
+In some cases, readability can be enhanced by specifying the indices at separate places of a property name. For example, if the property in the example above had been named `col.row`, then instead of writing `matrix[4, 5]` one could write `col[4].row[5]`. The indices are moved to the end by the compiler, so it would be equivalent to writing `col.row[4, 5]`.
+
+
+## Macros
+
+Macros are in many ways similar to functions. However, while functions will interpret the code inside the function body, e.g. to support declaration of local variables, macros are used to simply perform text substitutions. Macros are executed at the beginning of the compilation process. The differences between functions and macros are:
+
+- A macro may not invoke other macros.
+- Macro arguments can be used more freely, e.g. in `declare` statements and as part of variable names (however, not inside strings).
+- A macro definition may contain top-level constructs like callbacks and function definitions, in which case the macro **must** be invoked at the top level (outside of callbacks/functions).
+
+<table><tr><th>&nbsp;<img width="135px">SublimeKSP<img width="135px">&nbsp;</th><th>&nbsp;<img width="125px">KSP<img width="125px">&nbsp;</th></tr>
+<tr><td valign="top">
+
+```
+macro declare_button(#idx#, #name#)
+    declare ui_button button#idx#
+
+    set_text(button#idx#, #name#)
+end macro
+
+on init
+    declare_button(0, "First")
+    declare_button(1, "Second")
+    declare_button(2, "Third")
+end on
+```
+
+</td><td valign="top">
+
+```
+on init
+  declare ui_button $button0
+  set_text($button0, "First")
+  declare ui_button $button1
+  set_text($button1, "Second")
+  declare ui_button $button2
+  set_text($button2, "Third")
+end on
+```
+
+</td></tr></table>
+
+<table><tr><th>&nbsp;<img width="135px">SublimeKSP<img width="135px">&nbsp;</th><th>&nbsp;<img width="125px">KSP<img width="125px">&nbsp;</th></tr>
+<tr><td valign="top">
+
+```
+macro on_uicb(#control#, #command#)
+    on ui_control(#control#)
+        #command#
+    end on
+end macro
+
+on init
+    declare ui_button active
+end on
+
+on_uicb(active, message("Value: " & active))
+```
+
+</td><td valign="top">
+
+```
+on init
+    declare ui_button $active
+end on
+
+on ui_control($active)
+    message("Value: " & $active)
+end on
+```
+
+</td></tr></table>
+
+
+## Define Macros
+
+Define macros (or defines, for short) are a way to do text substitutions at the very beginning of the compilation process. They are completely global and can be declared anywhere. They are not a part of your actual script, so it is usally best to declare them outside of any callbacks (though sometimes it can improve readablity to put them inside callbacks or functions). 
+
+Some important things to note about defines:
+- Defines will substitute anything - variable names, built-in Kontakt functions, etc. Because of this, it is very important to use unique names for them. Using capital letters for the name is a good idea.
+- They are just simple text substitutions, they have no concept of the script's structure. If you create a define in a regular macro (or any location), it will still exist regardless of whether the macro is called or not.
+- Defines can be combined with `USE_CODE_IF` conditions to create advanced conditional behaviors, such as calling different functions or using different variables.
+- If you assign an arithmetic expression to a define, wrap it in brackets. Defines will try and evaluate any math expressions, however if the expression contains a `declare const` (for example), it will not be able to, therefore brackets are needed in order to ensure correct behavior.
+- Don't use variable type prefixes for defines!
+
+<table><tr><th>&nbsp;<img width="100px">SublimeKSP<img width="100px">&nbsp;</th><th>&nbsp;<img width="100px">KSP<img width="100px">&nbsp;</th></tr>
+<tr><td valign="top">
+
+```
+define NUM := 20
+define VALUE := (20 / 3)
+define STRING := "text"
+define FUNC(a, b) := (a + b)
+define MENU_NAME(#name#) := #name#Menu
+
+on init
+    message(NUM)
+    message(FUNC(1, 2) * FUNC(3, 4))
+    declare ui_menu MENU_NAME(sound)
+end on
+```
+
+</td><td valign="top">
+
+```
+on init
+    message(20)
+    message((1 + 2) * (3 + 4))
+    declare ui_menu soundMenu
+end on
+```
+
+</td></tr></table>
+
+
+## Iterate Macros
+
+Extended syntax for iterating a macro in a similar way to a `for` loop. This is primarily useful in situations where Kontakt forces you to use a UI variable name instead of a UI ID. First create a macro with one integer argument. Then use `iterate_macro()` command to execute the macro a given number of times. The number of times is set in the same way a 'for' loop works. Note that if you set the range for iterating the macro in an invalid way (for example, minimum value is larger than maximum value), the macro simply won't be iterated at all!
+
+<table><tr><th>SublimeKSP</th></tr>
+<tr><td>
+
+```
+define NUM_MENUS := 5
+
+on init
+    declare pers ui_menu menus[NUM_MENUS]
+
+    macro addMenuItems(#n#)
+        add_menu_item(menus#n#, "Item1", 0)
+    end macro
+
+    iterate_macro(addMenuItems) := 0 to NUM_MENUS - 1
+end on 
+
+macro macroCallbacks(#n#)
+    on ui_control(menus#n#)
+        message(menus#n#)
+    end on
+end macro
+
+iterate_macro(macroCallbacks) := 0 to NUM_MENUS - 1
+```
+
+</td></tr></table>
+
+There is a also short way of iterating a one line macro. Simply put the line you want to repeat as the argument of iterate_macro() command, and use token `#n#` to designate the places where you want numbers to be substituted. At least one such token must be found in order to use this functionality.
+
+<table><tr><th>SublimeKSP</th></tr>
+<tr><td>
+
+```
+define NUM_MENUS := 20
+
+declare ui_menu menus[NUM_MENUS]
+
+iterate_macro(add_menu_item(menus#n#, "Item", 0)) := 0 to NUM_MENUS - 1
+```
+
+</td></tr></table>
+
+There is also `iterate_post_macro()`, which is a variant of `iterate_macro()` executed _after_ the compiler expands all macros. This means that we can use macro arguments instead of define constants, allowing more flexible repeatable structures. For example:
+
+<table><tr><th>&nbsp;<img width="225px">SublimeKSP<img width="225px">&nbsp;</th></tr>
+<tr><td>
+
+```
+iterate_post_macro(declare ui_button #n#) := #start# to #end#
+```
+
+</td></tr></table>
+
+
+## Literate Macros
+
+Extended syntax for iterating a macro with a list of literal strings instead of numbers. These literal strings are used by the function to call the macro multiple times, every time using a different string as the argument. In similar fashion to the `iterate_macro()` function, you first need to create a macro with one argument, but this time the argument is text replacement. The function expects a list of comma-separated strings - it is often useful to specify this list beforehand using a `define`. This function also has a shorthand for one line macros, this time using `#l#` as the token instead of `#n#`. However, `#n#` token can still be used in one line literate macros, in order to use the ordinal number of the literal as an argument.
+
+<table><tr><th>SublimeKSP</th></tr>
+<tr><td>
+
+```
+define SLIDER_NAMES := volume, pan, tune
+
+on init
+    literate_macro(declare ui_slider #l#_slider (0, 100)) on SLIDER_NAMES
+    literate_macro(message(#l#)) on "s1", "s2", "s3"
+end on
+
+macro sliderCallbacks(#name#)
+    on ui_control(#name#_slider)
+        message(#name#_slider)
+    end on
+end macro
+
+literate_macro(sliderCallbacks) on SLIDER_NAMES
+
+macro sliderCallbacks2(#arg1#, #arg2#)
+    on ui_control(#arg1#_slider)
+        message("Slider #arg1# has ID #arg2#")
+    end on
+end macro
+
+literate_macro(sliderCallbacks2(#l#, #n#)) on SLIDER_NAMES
+```
+
+</td></tr></table>
+
+There is also `literate_post_macro()`, which is a variant of `literate_macro()` that is executed after the compiler expands all macros. This means that we can use macro arguments instead of define constants, allowing more flexible repeatable structures. For example:
+
+<table><tr><th>&nbsp;<img width="225px">SublimeKSP<img width="225px">&nbsp;</th></tr>
+<tr><td>
+
+```
+literate_post_macro(declare #l#) on #obj#.CONTROLS
+```
+
+</td></tr></table>
+
+Literate macro has an additional helpful feature for appending or prepending literal entries to an existing define macro by using operators `+=` for appending, and `=+` for prepending. For example:
+
+<table><tr><th>&nbsp;<img width="100px">SublimeKSP<img width="100px">&nbsp;</th><th>&nbsp;<img width="100px">KSP<img width="100px">&nbsp;</th></tr>
+</td><td valign="top">
+
+```
+define FOO := age
+define FOO += height
+define FOO += weight
+
+define FOO =+ name, surname
+
+on init
+    literate_macro(declare #l#) on FOO
+    literate_macro(message(#l#)) on FOO
+end on
+```
+
+</td><td valign="top">
+
+```
+on init
+    declare $name
+    declare $surname
+    declare $age
+    declare $height
+    declare $weight
+    message($name)
+    message($surname)
+    message($age)
+    message($height)
+    message($weight)
+end on
+```
+
+</td></tr></table>
