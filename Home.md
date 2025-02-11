@@ -322,50 +322,6 @@ make_instr_persistent($selected_tab)
 </td></tr></table>
 
 
-## Families
-
-With standard KSP there is no good way to organize variables, so there tends to be a huge list of variable declarations in the `on init` callback, which makes it hard to know what is used where. With the extended syntax you can now declare variables which belong to the same category in a family, and then refer to them by using `family.variable` construct. This will make variable names somewhat longer, but makes it easier to quickly grasp what a variable is used for. In the compiled script, dots are replaced by two underscores.
-
-Note that after the declaration of a variable inside a family you **always** have to use the fully qualified name to refer to it. For example, in the declaration of `keys` array below, one has to use `keyswitch.N` instead of just `N`. It is also possible to nest families
-
-<table><tr><th>&nbsp;<img width="150px">SublimeKSP<img width="150px">&nbsp;</th><th>&nbsp;<img width="150px">KSP<img width="150px">&nbsp;</th></tr>
-<tr><td valign="top">
-
-```
-on init
-    family keyswitch
-      declare const N := 10
-
-      declare current
-      declare keys[keyswitch.N]
-    end family
-end on
-
-on note
-    keyswitch.current := search(keyswitch.keys, EVENT_NOTE)
-end on
-```
-
-</td>
-<td valign="top">
-
-```
-on init
-    { family keyswitch }
-    declare const $keyswitch__N := 10
-    declare $keyswitch__current
-
-    declare %keyswitch__keys[$keyswitch__N]
-end on
-
-on note
-    $keyswitch__current := search(%keyswitch__keys, $EVENT_NOTE)
-end on
-```
-
-</td></tr></table>
-
-
 ## String Array Improvements
 
 You can now declare and initialize a string array on the same line, like you would an integer or real array. If you initialize it with one string only, the whole array will contain that same string.
@@ -410,6 +366,82 @@ When you declare an array and initialize its elements on the same line, it is no
 declare myArray[] := (79, 34, 22, 58)
 declare !strings[] := ("foo", "bar")
 message(myArray.SIZE)    // message(4)
+```
+
+</td></tr></table>
+
+
+## Array Concatenation
+
+There is a new function for concatenating any number of single dimension arrays into one. When used in a declare statement, you can declare an array with an open size (`declare arr[]`) and then assign it a value using the `concat()` function. The array size will be automatically calculated to equal the sum of the array sizes of the concatenated arrays. The `concat()` function can also be used anywhere else in your code, just make sure the array is large enough, otherwise you will get an error when attempting to apply the script in Kontakt. The `concat()` function can take one or more arguments, the order in which you list them is the order in which the array will contain the values. If you just have one argument in the `concat` function, it essentially makes one array equal to the other.
+
+<table><tr><th>SublimeKSP</th></tr>
+<tr><td>
+
+```
+on init
+    declare data1[]   := (20, 30, 40, 60)
+    declare data2[]   := (40, 70, 50, 90)
+    declare myArray[] := concat(data1, data2)
+
+    declare pers ui_slider volumeSliders [2] (0, 100)
+    declare pers ui_slider tuneSliders   [2] (0, 100)
+
+    declare allSliderIDs[] := concat(volumeSliders, tuneSliders)
+
+    declare const NUM_TABLE_COLUMNS := 100
+
+    declare ui_table myTable[NUM_TABLE_COLUMNS] (2, 2, 1000)
+    declare tableData[NUM_TABLE_COLUMNS]
+end on
+
+on ui_control(myTable)
+    tableData := concat(myTable)
+end on
+```
+
+</td></tr></table>
+
+
+## Families
+
+With standard KSP there is no good way to organize variables, so there tends to be a huge list of variable declarations in the `on init` callback, which makes it hard to know what is used where. With the extended syntax you can now declare variables which belong to the same category in a family, and then refer to them by using `family.variable` construct. This will make variable names somewhat longer, but makes it easier to quickly grasp what a variable is used for. In the compiled script, dots are replaced by two underscores.
+
+Note that after the declaration of a variable inside a family you **always** have to use the fully qualified name to refer to it. For example, in the declaration of `keys` array below, one has to use `keyswitch.N` instead of just `N`. It is also possible to nest families
+
+<table><tr><th>&nbsp;<img width="150px">SublimeKSP<img width="150px">&nbsp;</th><th>&nbsp;<img width="150px">KSP<img width="150px">&nbsp;</th></tr>
+<tr><td valign="top">
+
+```
+on init
+    family keyswitch
+      declare const N := 10
+
+      declare current
+      declare keys[keyswitch.N]
+    end family
+end on
+
+on note
+    keyswitch.current := search(keyswitch.keys, EVENT_NOTE)
+end on
+```
+
+</td>
+<td valign="top">
+
+```
+on init
+    { family keyswitch }
+    declare const $keyswitch__N := 10
+    declare $keyswitch__current
+
+    declare %keyswitch__keys[$keyswitch__N]
+end on
+
+on note
+    $keyswitch__current := search(%keyswitch__keys, $EVENT_NOTE)
+end on
 ```
 
 </td></tr></table>
@@ -1068,6 +1100,80 @@ end on
 </td></tr></table>
 
 
+## Automatic Number Incrementer
+
+This is a built-in text replacement macro for incrementing a number over lines of code. Each new line the macro will be incremented by a specified amount. The syntax to start the incrementer is `START_INC(text, startNum, stepNum)`. You can then end the incrementer with `END_INC`. The incrementer is substituted after normal macros are made, this makes it slightly more powerful than just a list of numbers in the source.
+
+<table><tr><th>&nbsp;<img width="100px">SublimeKSP<img width="100px">&nbsp;</th><th>&nbsp;<img width="100px">KSP<img width="100px">&nbsp;</th></tr>
+</td><td valign="top">
+
+```
+on init
+    START_INC(N, 0, 1)
+    message(N)     // message(0)
+    message(N & N) // message(1 & 1)
+    END_INC
+
+    f()
+
+    declare i
+    declare list !menuItems[]
+
+    START_INC(N, 0, 1)
+    CreateMenuItem(LFO, "LFO")
+    CreateMenuItem(ENV, "Envelope")
+    CreateMenuItem(CC , "CC Num")
+    END_INC
+
+    declare ui_menu Mod
+
+    for i := 0 to num_elements(menuItems) - 1
+        add_menu_item(Mod, menuItems[i], i)
+    end for
+end on
+
+function f()
+    START_INC(N, -2, -1)
+    message(N) // message(-2)
+    message(N) // message(-3)
+    END_INC
+end function
+
+macro CreateMenuItem(ID, text)
+    declare const ID := N
+
+    list_add(menuItems, text)
+end macro
+```
+
+</td><td valign="top">
+
+```
+on init
+    message(0)
+    message(1 & 1)
+    message(-2)
+    message(-3)
+
+    declare $i
+    declare !menuItems[3]
+    !menuItems[0] := "LFO"
+    !menuItems[1] := "Envelope"
+    !menuItems[2] := "CC Num"
+
+    declare ui_menu $Mod
+
+    $i := 0
+    while ($i<num_elements(!menuItems))
+        add_menu_item($Mod,!menuItems[$i],$i)
+        inc($i)
+    end while
+end on
+```
+
+</td></tr></table>
+
+
 ## Multidimensional Arrays
 
 This extended syntax is used to create arrays with multiple dimensions. These can be either integers, strings or UI widgets. They will work with variable persistence shorthands. Behind the scenes, these arrays work by declaring a regular array and a [property](#properties). If you want to access the raw array, you need to prefix the name of the array with an underscore: `_array[0]`. Each array also has built-in constants for the number of elements in each dimension. They follow this pattern: `<array-name>.SIZE_D1`, `<array-name>.SIZE_D2`, etc. You can inline initialize a multidimensional array, this works in the same way as you would initialize a regular array, regardless of the number of dimensions.
@@ -1313,3 +1419,106 @@ Limitations:
 - Array struct members cannot be inline initialized with a list, e.g. `declare array[3] := (2, 3, 4)` is not allowed. However, arrays can be initialised to a single value: `declare array[3] := (2)`
 - Lists as struct members will only work for single instances of structs (not arrays).
 - You cannot make arrays of structs which have native KSP constants (`declare const`).
+
+
+## Control And Event Parameter Shorthands
+
+It is possible to use a shorthand syntax for getting and setting KSP control and event parameters. For example:
+
+<table><tr><th>&nbsp;<img width="180px">SublimeKSP<img width="180px">&nbsp;</th></tr>
+<tr><td valign="top">
+
+```
+ui_or_ui_id -> param := value    // setting a value
+message(ui_or_ui_id -> param)    // getting a value
+```
+
+</td></tr></table>
+
+`param` is the last part of the control or event parameter constant. For example, `hide` for `$CONTROL_PAR_HIDE` or `value` for `$CONTROL_PAR_VALUE`. `ui_or_ui_id` can either be an ID of the UI control, or its actual name. 
+
+For control parameters, there are several aliases available, as well. For `$EVENT_PAR_0 ... $EVENT_PAR_3`, there is an exception to the rule of taking the last part of the constant name - you *have* to use the `PAR_` part!
+
+<table><tr><th>SublimeKSP</th></tr>
+<tr><td>
+
+```
+foo -> x := value           // instead of foo -> pos_x := value
+foo -> y := value           // instead of foo -> pos_y := value
+foo -> default := value     // instead of foo -> default_value := value
+message(foo -> min)         // instead of message(foo -> min_value)
+message(foo -> max)         // instead of message(foo -> max_value)
+
+event_id -> par_0 := value  // event_id -> 0 := value will NOT work!
+```
+
+</td></tr></table>
+
+
+## Setting UI Control Properties
+
+These commands take an optional number of arguments, so that the compiled code doesn't get unnecessarily bloated. There is a command for each type of UI widget, they have been chosen to set the most commonly used properties of each widget. There is also a `set_bounds(x, y, width, height)` that works with any type of UI widget. Below is a list of all the commands and their arguments. The first argument is the widget you want to use, it can either be its literal name or its UI ID.
+
+<table><tr><th>SublimeKSP</th></tr>
+<tr><td>
+
+```
+set_bounds(control, x, y, width, height)
+set_slider_properties(slider, default, picture, mouse_behaviour)
+set_button_properties(button, text, picture, text_alignment, font_type, textpos_y)
+set_knob_properties(knob, text, default)
+set_label_properties(label, text, picture, text_alignment, font_type, textpos_y)
+set_level_meter_properties(level_meter, bg_color, off_color, on_color, overload_color)
+set_menu_properties(menu, picture, font_type, text_alignment, textpos_y)
+set_switch_properties(switch, text, picture, text_alignment, font_type, textpos_y)
+set_table_properties(table, bar_color, zero_line_color)
+set_text_edit_properties(text_edit, text, picture, text_alignment, font_type, textpos_y)
+set_value_edit_properties(value_edit, text, font_type, textpos_y, show_arrows)
+set_waveform_properties(waveform, bar_color, zero_line_color, bg_color, bg_alpha, wave_color, wave_cursor_color, slicemarkers_color, wf_vis_mode)
+set_wavetable2d_properties(wavetable, wt_zone, bg_color, bg_alpha, wave_color, wave_alpha, wave_end_color, wave_end_alpha)
+set_wavetable3d_properties(wavetable, wt_zone, bg_color, bg_alpha, wavetable_color, wavetable_alpha, wavetable_end_color, wavetable_end_alpha, parallax_x, parallax_y)
+```
+
+</td></tr></table>
+
+<table><tr><th>SublimeKSP</th></tr>
+<tr><td>
+    
+```
+declare pers ui_switch onSwitch
+set_switch_properties(onSwitch, "", "")
+set_bounds(onSwitch, 0, 0, 20, 20)
+
+declare pers ui_slider volumeSliders[4](0, 1000000)
+
+for i := 0 to num_elements(volumeSliders) - 1
+    set_slider_properties(volumeSliders[i], 500000, "Knob")
+
+    // We don't need to set width or height, so we can leave those arguments out
+    set_bounds(volumeSliders[i], 10 + i * 50, 10)
+end for
+```
+
+</td></tr></table>
+
+
+## Creator Tools GUI Designer support
+
+Native Instruments' Creator Tools has a property-based GUI Designer tool to create performance views (since version 1.2). There is a new file type to store these performance views, .nckp, which is JSON-based. SublimeKSP supports importing these files, so that the compiler can pull all UI control definitions from them and proceed with compilation smoothly.
+
+This is achieved with a new command, `import_nckp(<path>)`. This command can be used in any callback (or even outside of them). Path can be absolute or relative. Multiple .nckp files can be imported and parsed. Note that this only parses the files, it doesn't actually load the performance views. For this, you still need to use 
+[`load_performance_view()` command](https://www.native-instruments.com/ni-tech-manuals/ksp-manual/en/user-interface-commands#load_performance_view--).
+
+Compiler will throw an error if the .nckp file does not exist at the specified path, and also if both `make_perfview` and `load_performance_view()` are found inside the `on init` callback, as this is not supported by Kontakt.
+
+<table><tr><th>SublimeKSP</th></tr>
+<tr><td>
+
+```
+on init
+	import_nckp("C:\Work\Project\Resources\performance_view\my_GUI.nckp")
+	load_performance_view("my_GUI")
+end on
+```
+
+</td></tr></table>
