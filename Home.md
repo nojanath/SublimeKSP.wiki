@@ -19,7 +19,7 @@ Here are some quick tips to get acquainted with the basic workflow in Sublime Te
 
 - Press <kbd>Tab</kbd> to autocomplete the current variable or function name, or insert a snippet. Press <kbd>Cmd</kbd><kbd>Space</kbd> (macOS) or <kbd>Ctrl</kbd><kbd>Space</kbd> (Windows) to show the autocomplete menu.
 
-- Press <kbd>Cmd</kbd><kbd>R</kbd> (macOS) or <kbd>Ctrl</kbd><kbd>R</kbd> (Windows) in order to show an overview of the functions, families, callbacks and sections (this is called a "symbol list" in Sublime Text). Start typing the name and press <kbd>Enter</kbd> to jump to the selected entity.
+- Press <kbd>Cmd</kbd><kbd>R</kbd> (macOS) or <kbd>Ctrl</kbd><kbd>R</kbd> (Windows) in order to show an overview of the functions, families, callbacks and [sections](#user-defined-code-sections) (this is called a "symbol list" in Sublime Text). Start typing the name and press <kbd>Enter</kbd> to jump to the selected entity.
 
 - Press <kbd>Cmd</kbd><kbd>K</kbd> (macOS) and/or <kbd>F5</kbd> on Windows in order to compile your script. The `save_compiled_source` pragma directive also accepts relative paths, which might be useful to know.
 
