@@ -73,29 +73,27 @@ The path specified after the `import` keyword can be one of the following:
 
 ## Pragma
 
-It is possible to control how the compiler operates by using pragma directives. On the surface, it looks like a comment, but it is recognized as a special case by SublimeKSP. Pragmas must be formatted as follows: `{ #pragma <name> <value>}`. These are the currently available pragmas and their usage (:
+It is possible to control how the compiler operates by using pragma directives. On the surface, it looks like a comment, but it is recognized as a special case by SublimeKSP. Pragmas must be formatted as follows: `{ #pragma <name> <value> }`. These are the currently available pragmas and their usage:
 
-<table><tr><td>
+| `<name>`                | `<value>`           |
+| ----------------------- | ------------------- |
+| `save_compiled_source`  | `"<file-path>"`     |
+| `preserve_names`        | `<variable-name>`   |
+| `compile_with`          | `<compiler-option>` |
+| `compile_without`       | `<compiler-option>` |
 
-```
-save_compiled_source "<file-path>"
-preserve_names <variable-name>
-compile_with <compiler-option>
-compile_without <compiler-option>
+| Compiler Options             |
+| ---------------------------- |
+| `remove_whitespace`          |
+| `compact_variables`          |
+| `extra_syntax_checks`        |
+| `optimize_code` <sup>1</sup> |
+| `extra_branch_optimization`  |
+| `add_compile_date`           |
+| `combine_callbacks`          |
+| `sanitize_exit_command`      |
 
-COMPILER OPTIONS:
-
-remove_whitespace
-compact_variables
-extra_syntax_checks
-optimize_code (if used on its own, it also force-enables extra_syntax_checks!)
-extra_branch_optimization
-add_compile_date
-combine_callbacks
-sanitize_exit_command
-```
-
-</td></tr></table>
+<sup>1</sup> If used on its own, this compiler option also force-enables `extra_syntax_checks`!
 
 `save_compiled_source` instructs the compiler to save the compiled code to a file upon successful compilation. This is useful since it makes it easier to automatically update the script in Kontakt, which since version 4.2 has a feature that lets you link the source code to a certain text file. The path can be absolute or relative (note that in order to make relative paths work, the file has to be saved to disk beforehand!). It is possible to use multiple `save_compiled_source` pragmas in order to save the compiled code to multiple files simultaneously.
 
