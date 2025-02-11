@@ -49,7 +49,8 @@ SublimeKSP extension will recognize this as a user-defined code section and show
 
 In standard KSP, it is mandatory to prefix variables with one of the following characters: `$`, `%`, `~`, `?`, `@`, `!` in order to specify their type. With the extended syntax, this is not necessary for integer types (`$`, `%`). For real (`~`, `?`) and string (`@`, `!`) types, prefix is mandatory only on the declaration line. Prefixes can be omitted completely once the variables have been declared (see the last line in the example below).
 
-<table><tr><th>KSP</th><th>SublimeKSP</th></tr><tr><td>
+<table><tr><th>&nbsp;<img width="150px">KSP<img width="150px">&nbsp;</th><th>&nbsp;<img width="175px">SublimeKSP<img width="175px">&nbsp;</th></tr>
+<tr><td>
 
 ```
 declare $x := $a + $b + $c
@@ -73,7 +74,7 @@ name := 'sustains'
 
 You can now always assign a value to a variable on the same line you declare it, whereas before you could only do this with constants and scalar variables initialized with literals or constants.
 
-<table><tr><th>KSP</th><th>SublimeKSP</th></tr>
+<table><tr><th>&nbsp;<img width="150px">KSP<img width="150px">&nbsp;</th><th>&nbsp;<img width="175px">SublimeKSP<img width="175px">&nbsp;</th></tr>
 <tr><td>
 
 ```
@@ -96,7 +97,7 @@ declare @string := "text"
 
 You can now declare and initialize a string array on the same line, like you would an integer or real array. If you initialize it with one string only, the whole array will contain that same string.
 
-<table><tr><th>KSP</th><th>SublimeKSP</th></tr>
+<table><tr><th>&nbsp;<img width="150px">KSP<img width="150px">&nbsp;</th><th>&nbsp;<img width="175px">SublimeKSP<img width="175px">&nbsp;</th></tr>
 <tr><td>
 
 ```
@@ -134,3 +135,161 @@ a := 0x77AAFF // assigns 77AAFF, or 7842559 decimal
 a := 1100b    // LSB-right, assigns 12 decimal
 a := b1100    // LSB-left, assigns 3 decimal
 ```
+
+## Optional Parentheses in Control Flow and Loop Statements
+
+In an effort to make the source code slightly more readable, parentheses are optional for `if` and `select` statements and loops.
+
+<table><tr><th>&nbsp;<img width="100px">KSP<img width="100px">&nbsp;</th><th>&nbsp;<img width="100px">SublimeKSP<img width="100px">&nbsp;</th></tr>
+<tr><td>
+
+```
+while (x <= 10)
+    { ... }
+end while
+
+if (x = 1)
+    { ... }
+end if
+
+select (x)
+    { ... }
+end select
+```
+
+</td>
+<td valign="top">
+
+```
+while x <= 10
+    // ...
+end while
+
+if x = 1
+    // ...
+end if
+
+select x
+    // ...
+end select
+```
+
+</td></tr></table>
+
+## `for` Loops
+
+Standard KSP only supports `while` loops, but with the extended syntax you can also use `for` loops.
+
+<table><tr><th>&nbsp;<img width="100px">KSP<img width="100px">&nbsp;</th><th>&nbsp;<img width="100px">SublimeKSP<img width="100px">&nbsp;</th></tr>
+<tr><td>
+
+```
+$i := 0
+while ($i <= 9)
+    %list[$i] := 1
+    inc($i)
+end while
+```
+
+</td>
+<td valign="top">
+
+```
+for i := 0 to 9
+    list[i] := 1
+end for
+```
+
+</td></tr></table>
+
+It is also possible to loop downwards and/or optionally use a certain step size.
+
+<table><tr><th>&nbsp;<img width="100px">KSP<img width="100px">&nbsp;</th><th>&nbsp;<img width="100px">SublimeKSP<img width="100px">&nbsp;</th></tr>
+<tr><td>
+
+```
+$i := 9
+while ($i >= 0)
+    %list[$i] := 1
+    $i := $i - 2
+end while
+```
+
+</td>
+<td valign="top">
+
+```
+for i := 9 downto 0 step 2
+    list[i] := 1
+end for
+```
+
+</td></tr></table>
+
+## `else if`
+
+The extended syntax provides an `else if` construct, since this is lacking in standard KSP.
+
+<table><tr><th>&nbsp;<img width="100px">KSP<img width="100px">&nbsp;</th><th>&nbsp;<img width="100px">SublimeKSP<img width="100px">&nbsp;</th></tr>
+<tr><td>
+
+```
+if ($x = 1)
+    { ... }
+else
+    if ($y = 1)
+        { ... }
+    else
+        if ($z = 1)
+            { ... }
+        end if
+    end if
+end if
+```
+
+</td>
+<td valign="top">
+
+```
+if x = 1
+    // ...
+else if y = 1  
+    // ...
+else if z = 1  
+    // ...
+end if
+```
+
+</td></tr></table>
+
+Additionally, `else` keyword can now also be used in `select` statement, acting as a default case (like the `default` keyword in C/C++, for example). Note that for this to work as intended, `else` case needs to be the last one in the `select` statement!
+
+<table><tr><th>&nbsp;<img width="100px">KSP<img width="100px">&nbsp;</th><th>&nbsp;<img width="100px">SublimeKSP<img width="100px">&nbsp;</th></tr>
+<tr><td>
+
+```
+select ($x)
+    case 0
+        { ... }
+    case 1
+        { ... }
+    case 080000000h to 07FFFFFFh
+        { ... }
+end select
+```
+
+</td>
+<td valign="top">
+
+```
+select x
+    case 0
+        // ...
+    case 1
+        // ...
+    else
+        // ...
+end select
+```
+
+</td></tr></table>
