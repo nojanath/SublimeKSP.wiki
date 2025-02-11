@@ -76,25 +76,8 @@ a := b1100    // LSB-left, assigns 3 decimal
 
 In an effort to make the source code slightly more readable, parentheses are optional for `if` and `select` statements and loops.
 
-<table><tr><th>&nbsp;<img width="100px">KSP<img width="100px">&nbsp;</th><th>&nbsp;<img width="100px">SublimeKSP<img width="100px">&nbsp;</th></tr>
-<tr><td>
-
-```
-while (x <= 10)
-    { ... }
-end while
-
-if (x = 1)
-    { ... }
-end if
-
-select (x)
-    { ... }
-end select
-```
-
-</td>
-<td valign="top">
+<table><tr><th>&nbsp;<img width="100px">SublimeKSP<img width="100px">&nbsp;</th><th>&nbsp;<img width="100px">KSP<img width="100px">&nbsp;</th></tr>
+<tr><td valign="top">
 
 ```
 while x <= 10
@@ -110,6 +93,23 @@ select x
 end select
 ```
 
+</td>
+<td valign="top">
+
+```
+while (x <= 10)
+    { ... }
+end while
+
+if (x = 1)
+    { ... }
+end if
+
+select (x)
+    { ... }
+end select
+```
+
 </td></tr></table>
 
 
@@ -117,8 +117,17 @@ end select
 
 Standard KSP only supports `while` loops, but with the extended syntax you can also use `for` loops.
 
-<table><tr><th>&nbsp;<img width="100px">KSP<img width="100px">&nbsp;</th><th>&nbsp;<img width="100px">SublimeKSP<img width="100px">&nbsp;</th></tr>
-<tr><td>
+<table><tr><th>&nbsp;<img width="80px">SublimeKSP<img width="80px">&nbsp;</th><th>&nbsp;<img width="100px">KSP<img width="100px">&nbsp;</th></tr>
+<tr><td valign="top">
+
+```
+for i := 0 to 9
+    list[i] := 1
+end for
+```
+
+</td>
+<td valign="top">
 
 ```
 $i := 0
@@ -128,21 +137,21 @@ while ($i <= 9)
 end while
 ```
 
-</td>
-<td valign="top">
-
-```
-for i := 0 to 9
-    list[i] := 1
-end for
-```
-
 </td></tr></table>
 
 It is also possible to loop downwards and/or optionally use a certain step size.
 
-<table><tr><th>&nbsp;<img width="100px">KSP<img width="100px">&nbsp;</th><th>&nbsp;<img width="100px">SublimeKSP<img width="100px">&nbsp;</th></tr>
-<tr><td>
+<table><tr><th>&nbsp;<img width="80px">SublimeKSP<img width="80px">&nbsp;</th><th>&nbsp;<img width="100px">KSP<img width="100px">&nbsp;</th></tr>
+<tr><td valign="top">
+
+```
+for i := 9 downto 0 step 2
+    list[i] := 1
+end for
+```
+
+</td>
+<td valign="top">
 
 ```
 $i := 9
@@ -152,15 +161,6 @@ while ($i >= 0)
 end while
 ```
 
-</td>
-<td valign="top">
-
-```
-for i := 9 downto 0 step 2
-    list[i] := 1
-end for
-```
-
 </td></tr></table>
 
 
@@ -168,8 +168,21 @@ end for
 
 The extended syntax provides an `else if` construct, since this is lacking in standard KSP.
 
-<table><tr><th>&nbsp;<img width="100px">KSP<img width="100px">&nbsp;</th><th>&nbsp;<img width="100px">SublimeKSP<img width="100px">&nbsp;</th></tr>
-<tr><td>
+<table><tr><th>&nbsp;<img width="80px">SublimeKSP<img width="80px">&nbsp;</th><th>&nbsp;<img width="100px">KSP<img width="100px">&nbsp;</th></tr>
+<tr><td valign="top">
+
+```
+if x = 1
+    // ...
+else if y = 1  
+    // ...
+else if z = 1  
+    // ...
+end if
+```
+
+</td>
+<td valign="top">
 
 ```
 if ($x = 1)
@@ -185,39 +198,12 @@ else
 end if
 ```
 
-</td>
-<td valign="top">
-
-```
-if x = 1
-    // ...
-else if y = 1  
-    // ...
-else if z = 1  
-    // ...
-end if
-```
-
 </td></tr></table>
 
 Additionally, `else` keyword can now also be used in `select` statement, acting as a default case (like the `default` keyword in C/C++, for example). Note that for this to work as intended, `else` case needs to be the last one in the `select` statement!
 
-<table><tr><th>&nbsp;<img width="100px">KSP<img width="100px">&nbsp;</th><th>&nbsp;<img width="100px">SublimeKSP<img width="100px">&nbsp;</th></tr>
-<tr><td>
-
-```
-select ($x)
-    case 0
-        { ... }
-    case 1
-        { ... }
-    case 080000000h to 07FFFFFFh
-        { ... }
-end select
-```
-
-</td>
-<td valign="top">
+<table><tr><th>&nbsp;<img width="80px">SublimeKSP<img width="80px">&nbsp;</th><th>&nbsp;<img width="100px">KSP<img width="100px">&nbsp;</th></tr>
+<tr><td valign="top">
 
 ```
 select x
@@ -230,6 +216,20 @@ select x
 end select
 ```
 
+</td>
+<td valign="top">
+
+```
+select ($x)
+    case 0
+        { ... }
+    case 1
+        { ... }
+    case 080000000h to 07FFFFFFh
+        { ... }
+end select
+```
+
 </td></tr></table>
 
 
@@ -237,23 +237,23 @@ end select
 
 In standard KSP, it is mandatory to prefix variables with one of the following characters: `$`, `%`, `~`, `?`, `@`, `!` in order to specify their type. With the extended syntax, this is not necessary for integer types (`$`, `%`). For real (`~`, `?`) and string (`@`, `!`) types, prefix is mandatory only on the declaration line. Prefixes can be omitted completely once the variables have been declared (see the last line in the example below).
 
-<table><tr><th>&nbsp;<img width="150px">KSP<img width="150px">&nbsp;</th><th>&nbsp;<img width="175px">SublimeKSP<img width="175px">&nbsp;</th></tr>
-<tr><td>
-
-```
-declare $x := $a + $b + $c
-declare %list[4]
-declare @name
-@name := "sustains"
-```
-
-</td><td>
+<table><tr><th>&nbsp;<img width="125px">SublimeKSP<img width="125px">&nbsp;</th><th>&nbsp;<img width="125px">KSP<img width="125px">&nbsp;</th></tr>
+<tr><td valign="top">
 
 ```
 declare x := a + b + c
 declare list[4] 
 declare @name  
 name := 'sustains'
+```
+
+</td><td>
+
+```
+declare $x := $a + $b + $c
+declare %list[4]
+declare @name
+@name := "sustains"
 ```
 
 </td></tr></table>
@@ -263,21 +263,21 @@ name := 'sustains'
 
 You can now always assign a value to a variable on the same line you declare it, whereas before you could only do this with constants and scalar variables initialized with literals or constants.
 
-<table><tr><th>&nbsp;<img width="150px">KSP<img width="150px">&nbsp;</th><th>&nbsp;<img width="175px">SublimeKSP<img width="175px">&nbsp;</th></tr>
-<tr><td>
+<table><tr><th>&nbsp;<img width="125px">SublimeKSP<img width="125px">&nbsp;</th><th>&nbsp;<img width="125px">KSP<img width="125px">&nbsp;</th></tr>
+<tr><td valign="top">
+
+```
+declare modID := find_mod(0, "lfo")
+declare @string := "text"
+```
+
+</td><td valign="top">
 
 ```
 declare $modID
 $modID := find_mod(0, "lfo")
 declare @string
 @string := "text"
-```
-
-</td><td valign="top">
-
-```
-declare modID := find_mod(0, "lfo")
-declare @string := "text"
 ```
 
 </td></tr></table>
@@ -292,8 +292,17 @@ The second is `read` which is the same as writing `make_persistent()` and then `
 The third is `instpers` which is the same as writing `make_instr_persistent()` in the next line.
 
 
-<table><tr><th>&nbsp;<img width="125px">KSP<img width="125px">&nbsp;</th><th>&nbsp;<img width="125px">SublimeKSP<img width="125px">&nbsp;</th></tr>
-<tr><td>
+<table><tr><th>&nbsp;<img width="125px">SublimeKSP<img width="125px">&nbsp;</th><th>&nbsp;<img width="125px">KSP<img width="125px">&nbsp;</th></tr>
+<tr><td valign="top">
+
+```
+declare pers var
+declare pers arr[10]
+declare read ui_switch sw1
+declare instpers selected_tab
+```
+
+</td><td valign="top">
 
 ```
 declare $var
@@ -310,15 +319,6 @@ declare $selected_tab
 make_instr_persistent($selected_tab)
 ```
 
-</td><td valign="top">
-
-```
-declare pers var
-declare pers arr[10]
-declare read ui_switch sw1
-declare instpers selected_tab
-```
-
 </td></tr></table>
 
 
@@ -328,25 +328,8 @@ With standard KSP there is no good way to organize variables, so there tends to 
 
 Note that after the declaration of a variable inside a family you **always** have to use the fully qualified name to refer to it. For example, in the declaration of `keys` array below, one has to use `keyswitch.N` instead of just `N`. It is also possible to nest families
 
-<table><tr><th>&nbsp;<img width="150px">KSP<img width="150px">&nbsp;</th><th>&nbsp;<img width="150px">SublimeKSP<img width="150px">&nbsp;</th></tr>
-<tr><td>
-
-```
-on init
-    { family keyswitch }
-    declare const $keyswitch__N := 10
-    declare $keyswitch__current
-
-    declare %keyswitch__keys[$keyswitch__N]
-end on
-
-on note
-    $keyswitch__current := search(%keyswitch__keys, $EVENT_NOTE)
-end on
-```
-
-</td>
-<td valign="top">
+<table><tr><th>&nbsp;<img width="150px">SublimeKSP<img width="150px">&nbsp;</th><th>&nbsp;<img width="150px">KSP<img width="150px">&nbsp;</th></tr>
+<tr><td valign="top">
 
 ```
 on init
@@ -363,6 +346,23 @@ on note
 end on
 ```
 
+</td>
+<td valign="top">
+
+```
+on init
+    { family keyswitch }
+    declare const $keyswitch__N := 10
+    declare $keyswitch__current
+
+    declare %keyswitch__keys[$keyswitch__N]
+end on
+
+on note
+    $keyswitch__current := search(%keyswitch__keys, $EVENT_NOTE)
+end on
+```
+
 </td></tr></table>
 
 
@@ -370,8 +370,15 @@ end on
 
 You can now declare and initialize a string array on the same line, like you would an integer or real array. If you initialize it with one string only, the whole array will contain that same string.
 
-<table><tr><th>&nbsp;<img width="150px">KSP<img width="150px">&nbsp;</th><th>&nbsp;<img width="175px">SublimeKSP<img width="175px">&nbsp;</th></tr>
-<tr><td>
+<table><tr><th>&nbsp;<img width="175px">SublimeKSP<img width="175px">&nbsp;</th><th>&nbsp;<img width="150px">KSP<img width="150px">&nbsp;</th></tr>
+<tr><td valign="top">
+
+```
+declare !textArray[2] := ("string 1", "string 2") 
+declare !textArray2[15] := ("initial text")
+```
+
+</td><td valign="top">
 
 ```
 declare $i
@@ -387,13 +394,6 @@ while ($i < num_elements(!textArray2))
     !textArray2[$i] := "initial text"
     inc($i)
 end while
-```
-
-</td><td valign="top">
-
-```
-declare !textArray[2] := ("string 1", "string 2") 
-declare !textArray2[15] := ("initial text")
 ```
 
 </td></tr></table>
@@ -462,31 +462,8 @@ Inlined functions are declared similarily to native functions. However, you can 
 
 Note that the very same function definition can be inlined in one place and called as if it were a native function in another place. By deciding whether to use the `call` keyword or not, you decide whether the function should be inlined or outright called. Of course, if the function uses the extended functionality like arguments and return value, and you attempt to call it as if it were a native function, you will get a compilation error.
 
-<table><tr><th>KSP</th><th>SublimeKSP</th></tr>
+<table><tr><th>SublimeKSP</th><th>KSP</th></tr>
 <tr><td valign="top">
-
-```
-on init
-    declare $velocity
-end on
-
-on note
-    $velocity := $EVENT_VELOCITY + random(-10, 10)
-
-    if ($velocity < 1)
-        $velocity := 1
-    end if
-
-    if ($velocity > 127)
-        $velocity := 127
-    end if
-
-  change_velo($EVENT_ID, $velocity)
-end on
-```
-
-</td>
-<td valign="top">
 
 ```
 on init
@@ -509,6 +486,212 @@ function limit_range(value, min, max)
         value := max
     end if
 end function
+```
+
+</td>
+<td valign="top">
+
+```
+on init
+    declare $velocity
+end on
+
+on note
+    $velocity := $EVENT_VELOCITY + random(-10, 10)
+
+    if ($velocity < 1)
+        $velocity := 1
+    end if
+
+    if ($velocity > 127)
+        $velocity := 127
+    end if
+
+  change_velo($EVENT_ID, $velocity)
+end on
+```
+
+</td></tr></table>
+
+Let's compare the uncompiled and compiled code. All invocations of inlined functions are replaced by the body of the function upon compilation. Note how the arguments are inserted into the compiled code: any occurence of `value`, `min` and `max` in the function body is replaced by the arguments `velocity`, `1` and `127` respectively. It is possible to call another function within the body of a function, but since the body of every function has to be inlined at some point, it is not allowed for a function to directly or indirectly call itself (recursion).
+
+If you declare a variable inside a function, it is by default considered **local** to that function. This means that the function has its own copy of the variable, so even if a variable with the same name was declared in `on init` or some other function, they won't interfere with each other. Local variables are prefixed with an underscore upon compilation (see $_tmp in the example below). If you want a variable declared inside a function to be accessible outside of it, you can either declare it using `global` keyword, e.g. `declare global x`, or make sure the function name starts with `on_init` - all variables declared inside that function will implicitly be considered global!
+
+It is also possible to be explicit and fully qualify variables declared in functions with `local` keyword, e.g. `declare local foo`. Local variables will also work in native functions.
+
+<table><tr><th>&nbsp;<img width="100px">SublimeKSP<img width="100px">&nbsp;</th><th>&nbsp;<img width="100px">KSP<img width="100px">&nbsp;</th></tr>
+<tr><td valign="top">
+
+```
+on init
+    declare x := 1
+    declare y := 5
+
+    swap(x, y)
+end on
+
+function swap(a, b)
+    declare tmp := a
+
+    a := b
+    b := tmp
+end function
+```
+
+</td><td valign="top">
+
+```
+on init
+    declare $x := 1
+    declare $y := 5
+    declare $_tmp
+
+    $_tmp := $x
+    $x := $y
+    $y := $_tmp
+end on
+```
+
+</td></tr></table>
+
+Return value behaves just as if you had passed an extra argument and assigned a value to it inside the function. The name `result` below carries no special meaning - you can use any name you choose. The `max()` function consists of multiple lines and can only be used on the right hand side of an assignment: `z := max(x, y)`, whereas the ˙square()˙ function (which is a single line) can be used anywhere, for example in an arithmetic expression passed as an argument to a built-in KSP function.
+
+<table><tr><th>&nbsp;<img width="100px">SublimeKSP<img width="100px">&nbsp;</th><th>&nbsp;<img width="100px">KSP<img width="100px">&nbsp;</th></tr>
+<tr><td valign="top">
+
+```
+on init
+    declare x := 1
+    declare y := 5
+    declare z
+
+    z := max(x, y)
+    message(1 + square(y))
+end on
+
+function max(a, b) -> result
+    if a > b
+        result := a
+    else
+        result := b
+    end if
+end function
+
+function square(a) -> result
+    result := a * a
+end function
+```
+
+</td><td valign="top">
+
+```
+on init
+    declare $x := 1
+    declare $y := 5
+    declare $z
+
+    if ($x > $y)
+        $z := $x
+    else
+        $z := $y
+    end if
+
+    message(1 + $y * $y)
+end on
+```
+
+</td></tr></table>
+
+NOTES:
+- Local variables which end up not being used in a particular script are stripped from the compiled code. This makes it possible to build function libraries where unused functions don't clutter users' scripts with unnecessary variable declarations.
+- In case several functions declare global variables - and they are used in specific places in the callbacks or other functions - it is good to be aware of the order in which these variables end up in the `on init` callback (to make sure variables are declared before they are used for the first time):
+  - For functions which are invoked directly or indirectly from the `on init` callback, local and global variables end up declared at the point where the function was invoked from the first time (any later invocations have no effect as far as variable declarations are concerned) in the order in which the functions were invoked.
+  - For functions which are invoked from callbacks other than `on init` (and only those), declarations of global variables are placed at the top, and local variables at the bottom of the init callback, in the order in which the corresponding functions were _declared_.
+
+## Task Functions
+
+Task functions (taskfunc, for short) are based on a system created by Robert Villwock (a.k.a. Big Bob) called Task Control Module (TCM, for short), which has been integrated into SublimeKSP. This extended syntax relies on native functions under the hood. However, arguments you pass to a task function and local variables declared inside it are specific to the current callback. Please read the official [TCM Guide](https://nilsliberg.se/ksp/TCM-UserGuide.pdf) for more information.
+
+If your script invokes `wait()` inside a function, you are running the risk of function re-entrance in the context of another callback instance (i.e. the first callback is paused, another is executed and happens to call the same function). This can cause problems with the latter invocation incorrectly overriding variable values set and relied upon in the first callback (after the `wait()` some variables would have unexpectedly assumed different values). Note that local variables declared inside inlined functions are global variables under the hood with a name unique to the function in which it is declared, however they are still not impervious to this issue.
+
+Taskfuncs solve this problem by allocating an array with 32768 entries (by default, this can be increased to 1000000 if you declare `SET_CONDITION(TCM_LARGE)` in your script) and divides this into a number of chunks where each chunk can be assigned to a callback instance. This memory area is then used as a [stack](http://en.wikipedia.org/wiki/Stack-based_memory_allocation) where arguments to taskfuncs, return values and local variables are stored. Since each executed callback gets its own memory storage, this solves the problem with values getting overwritten when a function is reentered. Moreover, taskfuncs make passing parameters to and returning results from functions without needing to rely on inlined functions. Although inlined functions are suitable in many cases, their main issue is that invoking them many times can greatly increase the size of the compiled code (if a 100 line function is invoked 10 times, it will result in 1000 lines of compiled code).
+
+In short, the benefits of taskfuncs/TCM are as follows:
+- Invoking complex functions multiple times does not increase the size of the compiled script, since the `call` keyword is used under the hood.
+- Taskfuncs are reentrant (if a function is interrupted by a `wait()`, a second execution of it will not override values that are needed after the `wait()` ends).
+- Even if the `wait()` function is not used, the script developer benefits from being able to use parameters and return values without the significant increase to the size of the compiled code that inlined functions can result in.
+
+In order to use taskfuncs, you need to add `tcm.init(<stack_depth>)` to the `on init` callback, where `<stack_depth>` is the size of the per-callback stacks. You also need to replace `wait()` with `tcm.wait()` inside the taskfunc body in order to ensure proper reentrance. Invoking a task function is identical to invoking an inlined function (`call` keyword is not used), but do note that `call` keyword will be added by the compiler. Here is an example in action:
+
+<table><tr><th>SublimeKSP</th><th>KSP</th></tr>
+<tr><td valign="top">
+
+```
+on init
+    // each callback is able to store up to 100 values at a time
+    // (space used for arguments and local variables)
+    tcm.init(100)
+
+    declare x
+end on
+
+taskfunc get_random_value(min, max) -> result
+    declare r
+
+    r := random(min, max)
+
+    tcm.wait(500000)
+
+    // will use the right value of r even on function reentrance
+    result := r
+end taskfunc
+
+on note
+    // if another note is played, get_random_value() may be reentered
+    x := get_random_value(10, 40)
+
+    message('x = ' & x)
+end on
+```
+
+</td><td valign="top">
+
+```
+on init
+    { initialization of TCM }
+
+    declare $x
+end on
+
+function _twait()
+    { added by TCM }
+end function
+
+function get_random_value()
+    %p[$sp - 5] := $fp
+    $fp := $sp - 5
+    $sp := $fp
+    %p[$fp + 1] := random(%p[$fp + 2], %p[$fp + 3])
+    %p[$sp - 1] := 500000
+
+    call _twait()
+
+    %p[$fp + 4] := %p[$fp + 1]
+    $sp := $fp
+    $fp := %p[$fp]
+    $sp := $sp + 5
+end function
+
+on note
+    %p[$sp - 3] := 10
+    %p[$sp - 2] := 40
+
+    call get_random_value()
+
+    $x := %p[$sp - 1]
+
+    message("x = " & $x)
+end on
 ```
 
 </td></tr></table>
