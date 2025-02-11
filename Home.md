@@ -20,7 +20,7 @@ Here are some quick tips to get acquainted with the basic workflow in Sublime Te
 
 - Press <kbd>Tab</kbd> to autocomplete the current variable or function name, or insert a snippet. Press <kbd>Cmd</kbd><kbd>Space</kbd> (macOS) or <kbd>Ctrl</kbd><kbd>Space</kbd> (Windows) to show the autocomplete menu.
 
-- Press <kbd>Cmd</kbd><kbd>R</kbd> (macOS) or <kbd>Ctrl</kbd><kbd>R</kbd> (Windows) in order to show an overview of all functions, callbacks, [constant blocks](#constant-block), [families](#family), and [sections](#user-defined-code-sections) in the script (this is called a "symbol list" in Sublime Text). Start typing a partial name of a symbol (the list is fuzzy searched) and press <kbd>Enter</kbd> to jump to it.
+- Press <kbd>Cmd</kbd><kbd>R</kbd> (macOS) or <kbd>Ctrl</kbd><kbd>R</kbd> (Windows) in order to show an overview of all functions, callbacks, [constant blocks](#constant-blocks), [families](#families), and [sections](#user-defined-code-sections) in the script (this is called a "symbol list" in Sublime Text). Start typing a partial name of a symbol (the list is fuzzy searched) and press <kbd>Enter</kbd> to jump to it.
 
 - Press <kbd>Cmd</kbd><kbd>K</kbd> (macOS) and/or <kbd>F5</kbd> on Windows in order to compile your script. The `save_compiled_source` pragma directive also accepts relative paths, which might be useful to know.
 
@@ -322,7 +322,7 @@ make_instr_persistent($selected_tab)
 </td></tr></table>
 
 
-## Family
+## Families
 
 With standard KSP there is no good way to organize variables, so there tends to be a huge list of variable declarations in the `on init` callback, which makes it hard to know what is used where. With the extended syntax you can now declare variables which belong to the same category in a family, and then refer to them by using `family.variable` construct. This will make variable names somewhat longer, but makes it easier to quickly grasp what a variable is used for. In the compiled script, dots are replaced by two underscores.
 
@@ -415,7 +415,7 @@ message(myArray.SIZE)    // message(4)
 </td></tr></table>
 
 
-## Constant Block
+## Constant Blocks
 
 You can declare a set of integer constants in a block. This is similar to enums in C/C++, in a way. The value of the constants can optionally be automatic, whereby the first one has a value of 0 and each one declared afterwards is incremented. An integer array with the name of the constant block is also generated, though as usual if you do not use it, the compiler will remove it when `Optimize Compiled Code` option is enabled.
 
@@ -1066,3 +1066,250 @@ end on
 ```
 
 </td></tr></table>
+
+
+## Multidimensional Arrays
+
+This extended syntax is used to create arrays with multiple dimensions. These can be either integers, strings or UI widgets. They will work with variable persistence shorthands. Behind the scenes, these arrays work by declaring a regular array and a [property](#properties). If you want to access the raw array, you need to prefix the name of the array with an underscore: `_array[0]`. Each array also has built-in constants for the number of elements in each dimension. They follow this pattern: `<array-name>.SIZE_D1`, `<array-name>.SIZE_D2`, etc. You can inline initialize a multidimensional array, this works in the same way as you would initialize a regular array, regardless of the number of dimensions.
+
+<table><tr><th>SublimeKSP</th></tr>
+<tr><td>
+
+```
+declare array[2, 3] := (1, 4, 6, 3, 7, 7)   // 2D array with its 6 elements initialised.
+array[0, 1] := 100
+message(array[0, 1])
+message(array.SIZE_D2)
+load_array(_array, 1)                       // When referencing the whole (raw) array, prefix the name with underscore
+declare !text[2, 2, 2] := ("text")          // 3D array, all elements initialised to "text"
+```
+
+</td></tr></table>
+
+## UI Arrays
+
+UI arrays are simply duplicates of the declared UI widget, which can be accessed through an array. Use square brackets to declare the number of elements. Native KSP constants cannot be used here, only [defines](#define-macros) or literal numerical values are valid. For `ui_table` and `ui_xy` widgets, the first square bracket is for the number of elements in the UI array, the second is for the array size of the widget. The UI ID of each widget can be accessed with `arrayName[<idx>]`, or if you need the actual raw widget name, it's `arrayName<idx>`. UI arrays can also be [multidimensional](#multidimensional-arrays). In this case, to access the raw variable names or the single dimension version, you must prefix the name with an underscore. Note that there are no `.SIZE` constants generated for a multidimensional UI array. UI callbacks for a UI array can all be easily generated with a macro (see [Iterate Macros](#iterate-macros) section).
+
+<table><tr><th>SublimeKSP</th></tr>
+<tr><td>
+
+```
+define NUM_CONTROLS := 40
+declare pers ui_slider volumeSliders[NUM_CONTROLS] (0, 100)
+declare ui_table tables[40] [100](2, 4, 100)
+declare ui_switch switches[2, 2]
+_switches0 -> value := 1 // Access the variable name of a multi-dim UI array with an underscore
+```
+
+</td></tr></table>
+
+<table><tr><th>SublimeKSP</th></tr>
+<tr><td>
+
+```
+define NUM_LAYERS := 4
+define NUM_CONTROLS := 4
+
+on init
+    // Create all of the UI in one command. The total number of controls created is simply equal to NUM_LAYERS * NUM_CONTROLS
+    declare pers ui_slider sliders[NUM_LAYERS, NUM_CONTROLS] (0, 100)
+    declare i
+    declare j
+
+    for i := 0 to NUM_LAYERS - 1
+        for j := 0 to NUM_CONTROLS - 1
+            set_bounds(sliders[i, j], 10 + 40 * i, 10)
+        end for
+    end for
+end on
+
+function hideAllSliders()
+    // Example of how you might want to use the single dimension variant to affect all sliders at once
+    for i := 0 to num_elements(_sliders)
+        _sliders[i] -> hide := HIDE_WHOLE_CONTROL
+    end for
+end function
+
+macro sliderCallbacks(#n#)
+    on ui_control(_sliders#n#)  // The single dimension variant has an underscore
+        message(_sliders#n#)
+    end on
+end macro
+
+iterate_macro(sliderCallbacks) := 0 to NUM_LAYERS * NUM_CONTROLS - 1 
+```
+
+</td></tr></table>
+
+
+## Lists
+
+Lists are a simple construct that allow you to append values to the end without having to specify the element index. Once declared, use the `list_add()` command to add values. They can only be used in the `on init` callback, however not within any loops or `if` statements. There is a constant for the size generated: `listName.SIZE`.
+
+<table><tr><th>&nbsp;<img width="175px">SublimeKSP<img width="100px">&nbsp;</th></tr>
+<tr><td>
+
+```
+declare list controlIds[]
+list_add(controlIds, get_ui_id(slider0))
+list_add(controlIds, get_ui_id(slider1))
+```
+
+</td></tr></table>
+
+Instead of using a whole lot of `list_add()` commands, you can declare a list and assign it a set of values in a block. There is also a constant variable for the list size generated. You cannot use variable persistence shorthands for the list block.
+
+<table><tr><th>SublimeKSP</th></tr>
+<tr><td>
+
+```
+list !menuItemText[]
+    "Oscillator"
+    "Filter"  
+    "LFO"
+end list
+
+message(menuItemText[0])
+message(menuItemText.SIZE)
+
+list myList[]
+    99
+    24
+    get_ui_id(volSlider)
+    get_ui_id(tuneSlider)
+    get_ui_id(panSlider)
+end list
+```
+
+</td></tr></table>
+
+You can also create a list of lists (also called jagged arrays). This is a 2D version of the list array type, in which you can add single dimension arrays (or regular variables) to the list as elements. The syntax is similar to regular lists, except you are required to leave open brackets with a comma in them, like so: `[,]`. You can then access the data in the regular 2D array fashion: `arrayName[0, 2]`. Like with regular multidimensional arrays, if you need to access the raw single dimension version, you can prefix the name with an underscore.
+
+Because the size of each element can be different, it is important to be careful that you are accessing the correct elements. The size of each element is stored in a special array called `arrayName.sizes`. So, for example, to get the size of the first element, it would be `arrayName.sizes[0]`. The number of elements can be retrieved with the constant `arrayName.SIZE`. Note that this is different from `num_elements(arrayName)`. Lists of lists also can be written in a list block - to denote that it is a list of lists, open brackets with a comma are required. If the data can be initialized on a declare array line (literals or constants), you can also just list raw data separated by commas in the list block.
+
+<table><tr><th>SublimeKSP</th></tr>
+<tr><td>
+
+```
+on init
+    declare filterParams [] := (ENGINE_PAR_CUTOFF, ENGINE_PAR_RESONANCE)
+    declare reverbParams [] := (ENGINE_PAR_RV_SIZE, ENGINE_PAR_RV_DAMPING, ENGINE_PAR_RV_COLOUR)
+    declare delayParams  [] := (ENGINE_PAR_DL_DAMPING, ENGINE_PAR_DL_TIME, ENGINE_PAR_DL_PAN, ENGINE_PAR_DL_FEEDBACK)
+    declare wetParam        := ENGINE_PAR_SEND_EFFECT_OUTPUT_GAIN
+
+    declare list engineParams[,]
+    list_add(engineParams, filterParams)
+    list_add(engineParams, reverbParams)
+    list_add(engineParams, delayParams)
+    list_add(engineParams, wetParam)
+
+    message(engineParams.SIZE)
+    message(engineParams[1, 1]) // Equal to ENGINE_PAR_RV_DAMPING.
+
+    activate_logger("C:/LogFile.nka")
+    PrintAllEngineParams()
+end on
+
+function PrintAllEngineParams()
+    declare i
+    declare j
+
+    for i := 0 to engineParams.SIZE - 1
+        for j := 0 to engineParams.sizes[i] - 1
+            print(engineParams[i, j])
+        end for
+    end for
+end function
+
+{{ SHORTER VERSION OF THE ABOVE }}
+
+on init
+    list engineParamsShorter[,]
+        filterParams
+        reverbParams
+        delayParams
+        wetParam
+    end list
+
+    // Or even shorter, the values can be comma-separated on new lines
+    list engineParamsEvenShorter[,]
+        ENGINE_PAR_CUTOFF, ENGINE_PAR_RESONANCE
+        ENGINE_PAR_RV_SIZE, ENGINE_PAR_RV_DAMPING, ENGINE_PAR_RV_COLOUR
+        ENGINE_PAR_DL_DAMPING, ENGINE_PAR_DL_TIME, ENGINE_PAR_DL_PAN, ENGINE_PAR_DL_FEEDBACK
+        ENGINE_PAR_SEND_EFFECT_OUTPUT_GAIN
+    end list
+on init
+```
+
+</td></tr></table>
+
+## Structs
+
+Structs are a data structure for variables. They are used to group together a set of similar variables. While not as fully featured as structs you might find in other programming languages, they are nonetheless useful. They can be considered to be instances of [families](#families), rather than fully fledged structures.
+
+First, a struct is declared by using a block that starts with `struct <name>` and ends with `end struct`. Inside this block you can only put variable declarations, and nothing else. Once this struct is created, instances of it can be declared in your script like so: `declare &<name> <instanceName>`, where `<name>` is the name of the struct block, and `<instanceName>` is the name of the specific instance you want to create. The `&` symbol is required for the compiler to know that it's dealing with a data structure. Structs can also be declared as arrays or multidimensional arrays: `declare &<name> <instanceName>[20]`. Structs can also have other structs as members - simply declare another struct inside the struct block. Members of the struct are accessed with operator `.`, similar to families.
+
+Notes:
+- Arrays or multidimensional arrays of structs will have `.SIZE` constants generated.
+- As explained in the [Multidimensional Arrays](#multidimensional-arrays) and [UI Arrays](#ui-arrays) sections, the raw single dimension version of an array can 
+be accessed by prefixing the name with an underscore. For arrays of structs, the underscore of any members that are multidimensional will have the underscore at the _beginning_ of the whole name, not just that dot-separated section.
+- It is possible to declare an instance of a struct in a function.
+
+<table><tr><th>SublimeKSP</th></tr>
+<tr><td>
+
+```
+struct MyStruct
+    declare var := 2
+    declare array[2]
+    declare ui_switch switch
+end struct
+
+struct Point
+    declare x
+    declare y
+end struct
+
+// Use a define macro to simulate passing the struct as an argument to a function.
+define POINT(#pointName#) := #pointName#.x, #pointName#.y
+function offsetPoint(x, y, amount)
+    x := x + amount
+    y := y + amount
+end function
+
+on init
+    declare &MyStruct myStruct
+    declare &MyStruct singleArray[2]
+    declare &MyStruct multiArray[2, 3]
+    message(singleArray.SIZE)
+    message(multiArray.SIZE_D1)
+    message(multiArray.SIZE_D2)
+    singleArray[0].var := 20
+    multiArray[0, 1].array[0] := 2
+    singleArray[0].switch -> value := 0
+
+    declare &Point myPoint
+    offsetPoint(POINT(myPoint), 20)
+end on
+
+// UI controls in one-dimensional structs can be normally accessed like so:
+on ui_control(singleArray.switch0)
+    message("switch from singleArray")
+end on
+
+// Because ui_control callback does not accept UI IDs, we must access the raw version of the switch by using the underscore.
+// Note the position of the underscore - at the front of the whole name, not after the dot!
+on ui_control(_multiArray.switch0)
+    message("switch from multiArray")
+end on
+```
+
+</td></tr></table>
+
+Limitations:
+- You cannot initialize a struct member with a function, e.g. `declare var := find_zone("zone")`. However these are fine: `declare num := ENGINE_PAR_VOLUME` or `declare @text := "blah"`
+- You cannot use the struct instance name in any operations, everything must be done by accessing the members. For example, you cannot try and assign one struct instance to another, each member will have to be assigned individually. You could create functions that add all struct members if you wanted to, though.
+- You cannot make a struct persistent, but this can be done individually on the members.
+- Array struct members cannot be inline initialized with a list, e.g. `declare array[3] := (2, 3, 4)` is not allowed. However, arrays can be initialised to a single value: `declare array[3] := (2)`
+- Lists as struct members will only work for single instances of structs (not arrays).
+- You cannot make arrays of structs which have native KSP constants (`declare const`).
