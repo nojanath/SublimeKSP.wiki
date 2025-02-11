@@ -2,6 +2,7 @@
 
 SublimeKSP is a plugin for Sublime Text 3 and 4, developed by [Nils Liberg](http://nilsliberg.se/ksp/) and [other contributors](https://github.com/nojanath/SublimeKSP/graphs/contributors) which makes working with Kontakt scripts much easier. It includes various KSP syntax extensions, as well as a transpiler to translate those extensions into valid KSP code. This fork was created to keep the plugin up-to-date with the latest versions of Kontakt and allow community contributions that enhance the plugin.
 
+
 # Basic Usage
 
 Although it is possible to use just the standard editing facilities of Sublime Text and copy-paste the code to Kontakt, it is also possible to compile your scripts by pressing <kbd>Cmd</kbd><kbd>K</kbd> (macOS) and/or <kbd>F5</kbd> on Windows. By doing so you can check for errors (activate the `Extra Syntax Checks` option for even more elaborate error checking) and you can use an extended script language syntax which makes it easier to write and maintain scripts.
@@ -23,9 +24,11 @@ Here are some quick tips to get acquainted with the basic workflow in Sublime Te
 
 - Press <kbd>Cmd</kbd><kbd>K</kbd> (macOS) and/or <kbd>F5</kbd> on Windows in order to compile your script. The `save_compiled_source` pragma directive also accepts relative paths, which might be useful to know.
 
+
 # Extended Script Syntax
 
 The following sections will explain the various extensions to the native KSP syntax that SublimeKSP allows you to use. There is a lot to go through, so without further ado, let's continue!
+
 
 ## Comments
 
@@ -34,6 +37,7 @@ You can now use `//` to start a comment. Unlike the default `{}` comments, these
 Note that you should **not** use `//` comments within inlined array initializers, since this is not supported by the transpiler! In this case, always use the standard{} comments.
 
 There is also a new variant for block comment, `/* */`, like in C/C++, and for all vintage Pascal afficionados out there, you can also use `(* *)` style block comment, as well!
+
 
 ## User-Defined Code Sections
 
@@ -50,6 +54,7 @@ This is an extension of the standard KSP block comment. If you type a line of co
 
 SublimeKSP extension will recognize this as a user-defined code section and show it in Sublime Text's symbol list (<kbd>Cmd</kbd><kbd>R</kbd> on macOS or <kbd>Ctrl</kbd><kbd>R</kbd> on Windows) with the name you specified between the double squiggly parentheses.
 
+
 ## Number Formats
 
 The extended syntax offers the following additional ways to write numbers in hexadecimal and binary formats:
@@ -65,6 +70,7 @@ a := b1100    // LSB-left, assigns 3 decimal
 ```
 
 </td></tr></table>
+
 
 ## Optional Parentheses in Control Flow and Loop Statements
 
@@ -105,6 +111,7 @@ end select
 ```
 
 </td></tr></table>
+
 
 ## `for` Loops
 
@@ -155,6 +162,7 @@ end for
 ```
 
 </td></tr></table>
+
 
 ## `else if`
 
@@ -224,6 +232,7 @@ end select
 
 </td></tr></table>
 
+
 ## Variable Prefixes Are (Mostly) Optional
 
 In standard KSP, it is mandatory to prefix variables with one of the following characters: `$`, `%`, `~`, `?`, `@`, `!` in order to specify their type. With the extended syntax, this is not necessary for integer types (`$`, `%`). For real (`~`, `?`) and string (`@`, `!`) types, prefix is mandatory only on the declaration line. Prefixes can be omitted completely once the variables have been declared (see the last line in the example below).
@@ -249,6 +258,7 @@ name := 'sustains'
 
 </td></tr></table>
 
+
 ## Less Constrained Variable Initialization
 
 You can now always assign a value to a variable on the same line you declare it, whereas before you could only do this with constants and scalar variables initialized with literals or constants.
@@ -272,7 +282,8 @@ declare @string := "text"
 
 </td></tr></table>
 
-## Variable Persistence Shorthand
+
+## Variable Persistence Shorthands
 
 There are three new keywords that can be used when declaring a variable as a handy way of setting the persistence.
 
@@ -309,6 +320,7 @@ declare instpers selected_tab
 ```
 
 </td></tr></table>
+
 
 ## Families
 
@@ -353,6 +365,7 @@ end on
 
 </td></tr></table>
 
+
 ## String Array Improvements
 
 You can now declare and initialize a string array on the same line, like you would an integer or real array. If you initialize it with one string only, the whole array will contain that same string.
@@ -385,6 +398,7 @@ declare !textArray2[15] := ("initial text")
 
 </td></tr></table>
 
+
 ## Automatic Array Size
 
 When you declare an array and initialize its elements on the same line, it is now optional to include the array size. You can access the size of the array later in your code with `arrayName.SIZE`.
@@ -399,6 +413,7 @@ message(myArray.SIZE)    // message(4)
 ```
 
 </td></tr></table>
+
 
 ## Constant blocks
 You can declare a set of integer constants in a block. This is similar to enums in C/C++, in a way. The value of the constants can optionally be automatic, whereby the first one has a value of 0 and each one declared afterwards is incremented. An integer array with the name of the constant block is also generated, though as usual if you do not use it, the compiler will remove it when `Optimize Compiled Code` option is enabled.
@@ -434,6 +449,66 @@ declare read ui_slider slider(0, types.SIZE - 1)
 if slider = types.SEQUENCER
     message(types[slider])
 end if
+```
+
+</td></tr></table>
+
+
+## Inlined Functions
+
+In addition to the natively supported user functions that standard KSP supports (we will refer to them as "native functions"), the extended syntax adds support for inlined functions. User-defined functions in standard KSP do not support arguments nor return values, and certain built-in functions like `allow_group()` cannot be used within them. Kontakt also has some restrictions on the order in which functions are declared, but SublimeKSP compiler will automatically reorder the function definitions in the compiled code.
+
+Inlined functions are declared similarily to native functions. However, you can optionally add arguments and a return value. These functions are invoked using essentially the same syntax as for native functions, but without the `call` keyword. If the function has a return value, you can invoke it in any expression, albeit with one limitation: if the body of the function definition consists of more than one line, then that function can only be invoked as the single thing on the right hand side of an assignment, e. g. `y := myfunc(4, x)`. A function with return value and no arguments needs to be invoked like this: `y := myfunc()`. The empty parentheses are needed for syntax colorion, in order to distinguish the function call from an ordinary variable reference.
+
+Note that the very same function definition can be inlined in one place and called as if it were a native function in another place. By deciding whether to use the `call` keyword or not, you decide whether the function should be inlined or outright called. Of course, if the function uses the extended functionality like arguments and return value, and you attempt to call it as if it were a native function, you will get a compilation error.
+
+<table><tr><th>KSP</th><th>SublimeKSP</th></tr>
+<tr><td valign="top">
+
+```
+on init
+    declare $velocity
+end on
+
+on note
+    $velocity := $EVENT_VELOCITY + random(-10, 10)
+
+    if ($velocity < 1)
+        $velocity := 1
+    end if
+
+    if ($velocity > 127)
+        $velocity := 127
+    end if
+
+  change_velo($EVENT_ID, $velocity)
+end on
+```
+
+</td>
+<td valign="top">
+
+```
+on init
+    declare velocity
+end on
+
+on note
+    velocity := EVENT_VELOCITY + random(-10, 10)
+    limit_range(velocity, 1, 127)
+    change_velo(EVENT_ID, velocity)
+end on
+
+{ forces value to be between min and max }
+function limit_range(value, min, max)      
+    if value < min
+        value := min
+    end if
+
+    if value > max
+        value := max
+    end if
+end function
 ```
 
 </td></tr></table>
