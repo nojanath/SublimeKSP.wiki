@@ -5,24 +5,24 @@ SublimeKSP is a plugin for Sublime Text 3 and 4, developed by [Nils Liberg](http
 
 # Basic Usage
 
-Although it is possible to use just the standard editing facilities of Sublime Text and copy-paste the code to Kontakt, it is also possible to compile your scripts by pressing <kbd>Cmd</kbd><kbd>K</kbd> (macOS) and/or <kbd>F5</kbd> on Windows. By doing so you can check for errors (activate the `Extra Syntax Checks` option for even more elaborate error checking) and you can use an extended script language syntax which makes it easier to write and maintain scripts.
+Although it is possible to use just the standard editing facilities of Sublime Text and copy-paste the code to Kontakt, it is also possible to compile your scripts by pressing <kbd>Cmd</kbd><kbd>K</kbd> (macOS) and/or <kbd>F5</kbd> on Windows/Linux. By doing so you can check for errors (activate the `Extra Syntax Checks` option for even more elaborate error checking) and you can use an extended script language syntax which makes it easier to write and maintain scripts.
 
-You can switch to KSP syntax highlighting by pressing <kbd>Cmd</kbd><kbd>Shift</kbd><kbd>P</kbd> (macOS) or <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd> (Windows),
-followed by "KSP" and confirming with <kbd>Enter</kbd>. Alternatively, you can use the drop-down menu in the bottom right of Sublime Text's status bar.
+You can switch to KSP syntax highlighting by pressing <kbd>Cmd</kbd><kbd>Shift</kbd><kbd>P</kbd> (macOS) or <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd> (Windows/Linux),
+then typing "KSP" and selecting "Set Syntax: KSP" from the list of filtered commands. Alternatively, you can use the drop-down menu in the bottom right of Sublime Text's status bar.
 
 Files with `.ksp` extension will load with KSP syntax highlighting automatically enabled. Files with `.txt` extension  will do the same if the plugin succeeds at identifying it as a valid KSP script. Please note that the detection takes place as soon as you open a file - not when you save it!
 
 When you open a file, the plugin will examine the end-of-line characters and automatically normalize them if line endings were incorrect previously. It will not automatically save changes in this case, so if a newly opened file looks as if it has been modified, it's because of this type of automatic EOL normalization.
 
-KSP-related actions and options are found in `Tools > SublimeKSP` menu, which will be displayed only when a valid KSP file is focused in Sublime Text. You can also use Sublime Text's Command Palette and search for `KSP`.
+SublimeKSP plugin- and compiler-related actions and options are found in `Tools > SublimeKSP` menu, which will be displayed only when a valid KSP file is focused in Sublime Text. You can also use Sublime Text's Command Palette and search for `KSP`. A more detailed explanation of these options can be found in the [SublimeKSP Options](#sublimeksp-options) section.
 
 Here are some quick tips to get acquainted with the basic workflow in Sublime Text:
 
-- Press <kbd>Tab</kbd> to autocomplete the current variable or function name, or insert a snippet. Press <kbd>Cmd</kbd><kbd>Space</kbd> (macOS) or <kbd>Ctrl</kbd><kbd>Space</kbd> (Windows) to show the autocomplete menu.
+- Press <kbd>Tab</kbd> to autocomplete the current variable or function name, or insert a snippet. Press <kbd>Cmd</kbd><kbd>Space</kbd> (macOS) or <kbd>Ctrl</kbd><kbd>Space</kbd> (Windows/Linux) to show the autocomplete menu.
 
-- Press <kbd>Cmd</kbd><kbd>R</kbd> (macOS) or <kbd>Ctrl</kbd><kbd>R</kbd> (Windows) in order to show an overview of all functions, callbacks, [constant blocks](#constant-blocks), [families](#families), and [sections](#user-defined-code-sections) in the script (this is called a "symbol list" in Sublime Text). Start typing a partial name of a symbol (the list is fuzzy searched) and press <kbd>Enter</kbd> to jump to it.
+- Press <kbd>Cmd</kbd><kbd>R</kbd> (macOS) or <kbd>Ctrl</kbd><kbd>R</kbd> (Windows/Linux) in order to show an overview of all functions, callbacks, [constant blocks](#constant-blocks), [families](#families), and [sections](#user-defined-code-sections) in the script (this is called a "symbol list" in Sublime Text). Start typing a partial name of a symbol (the list is fuzzy searched) and press <kbd>Enter</kbd> to jump to it.
 
-- Press <kbd>Cmd</kbd><kbd>K</kbd> (macOS) and/or <kbd>F5</kbd> on Windows in order to compile your script. The `save_compiled_source` pragma directive also accepts relative paths, which might be useful to know.
+- Press <kbd>Cmd</kbd><kbd>K</kbd> (macOS) or <kbd>F5</kbd> on Windows/Linux in order to compile your script. The `save_compiled_source` pragma directive also accepts relative paths, which might be useful to know.
 
 
 # Extended Script Syntax
@@ -70,7 +70,7 @@ The path specified after the `import` keyword can be one of the following:
 - folder (in which case all files with .ksp extension within that folder will be imported, in order)
 - URL (`http://` or `https://`)
 
-Pressing <key>Opt</key><key>O</key> (macOS) or <key>Alt</key><key>O</key> (Windows) when the text input cursor is focused on the line which imports a file will open that file in a new Sublime Text tab. In case the imported path is a folder, all .ksp files within that folder will be opened in a new Sublime Text window.
+Pressing <key>Opt</key><key>O</key> (macOS) or <key>Alt</key><key>O</key> (Windows/Linux) when the text input cursor is focused on the line which imports a file will open that file in a new Sublime Text tab. In case the imported path is a folder, all .ksp files within that folder will be opened in a new Sublime Text window.
 
 
 ## Pragma
@@ -97,7 +97,7 @@ It is possible to control how the compiler operates by using pragma directives. 
 
 <sup>1</sup> If used on its own, this compiler option also force-enables `extra_syntax_checks`!
 
-`save_compiled_source` instructs the compiler to save the compiled code to a file upon successful compilation. This is useful since it makes it easier to automatically update the script in Kontakt, which since version 4.2 has a feature that lets you link the source code to a certain text file. The path can be absolute or relative (note that in order to make relative paths work, the file has to be saved to disk beforehand!). It is possible to use multiple `save_compiled_source` pragmas in order to save the compiled code to multiple files simultaneously. Pressing <key>Opt</key><key>O</key> (macOS) or <key>Alt</key><key>O</key> (Windows) when the text input cursor is focused on a line with this pragma will open the target file in a new Sublime Text tab.
+`save_compiled_source` instructs the compiler to save the compiled code to a file upon successful compilation. This is useful since it makes it easier to automatically update the script in Kontakt, which since version 4.2 has a feature that lets you link the source code to a certain text file. The path can be absolute or relative (note that in order to make relative paths work, the file has to be saved to disk beforehand!). It is possible to use multiple `save_compiled_source` pragmas in order to save the compiled code to multiple files simultaneously. Pressing <key>Opt</key><key>O</key> (macOS) or <key>Alt</key><key>O</key> (Windows/Linux) when the text input cursor is focused on a line with this pragma will open the target file in a new Sublime Text tab.
 
 `preserve_names` instructs the compiler to exempt the specified variable from name obfuscation (e.g. if you want to use them with the various load/save array KSP functions and want the file names to be intelligible). This pragma only takes one variable as its argument, and variable type specifier is not required.
 
@@ -126,7 +126,7 @@ This is an extension of the standard KSP block comment. If you type a line of co
 
 </td></tr></table>
 
-SublimeKSP extension will recognize this as a user-defined code section and show it in Sublime Text's symbol list (<kbd>Cmd</kbd><kbd>R</kbd> on macOS or <kbd>Ctrl</kbd><kbd>R</kbd> on Windows) with the name you specified between the double squiggly parentheses.
+SublimeKSP extension will recognize this as a user-defined code section and show it in Sublime Text's symbol list (<kbd>Cmd</kbd><kbd>R</kbd> on macOS or <kbd>Ctrl</kbd><kbd>R</kbd> on Windows/Linux) with the name you specified between the double squiggly parentheses.
 
 
 ## Number Formats
@@ -1104,7 +1104,7 @@ Some important things to note about defines:
 - They are just simple text substitutions, they have no concept of the script's structure. If you create a define in a regular macro (or any location), it will still exist regardless of whether the macro is called or not.
 - Defines can be combined with `USE_CODE_IF` conditions to create advanced conditional behaviors, such as calling different functions or using different variables.
 - If you assign an arithmetic expression to a define, wrap it in brackets. Defines will try and evaluate any math expressions, however if the expression contains a `declare const` (for example), it will not be able to, therefore brackets are needed in order to ensure correct behavior.
-- Don't use variable type prefixes for defines!
+- Don't use variable type specifiers when naming defines!
 
 <table><tr><th>&nbsp;<img width="100px">SublimeKSP<img width="100px">&nbsp;</th><th>&nbsp;<img width="100px">KSP<img width="100px">&nbsp;</th></tr>
 <tr><td valign="top">
@@ -1725,3 +1725,141 @@ end on
 ```
 
 </td></tr></table>
+
+
+# SublimeKSP Options
+
+There are a number of actions and options which govern various aspects of the plugin and compiler available. They are found in `Tools > SublimeKSP` menu, which will be displayed only when the syntax of the document is set to KSP. You can also use Sublime Text's Command Palette and search for `KSP`. In this section, we will explain all of these.
+
+
+## Compile
+
+Very self-explanatory. This action will compile the currently focused document in Sublime Text. After compilation, the source code will be available in the operating system's clipboard. Additionally, source code can be piped to one or more files using the `save_compiled_source` [pragma directive](#pragma). By default, this action is bound to <kbd>Cmd</kbd><kbd>K</kbd> (macOS) and <kbd>F5</kbd> on Windows/Linux.
+
+You can monitor the compilation progress in Sublime Text's status bar, or the console which you can open via View > Show Console, or by pressing <kbd>Cmd></kbd><kbd>`</kbd> (macOS) or <kbd>Ctrl></kbd><kbd>`</kbd> (Windows/Linux).
+
+
+## Compile All Open Scripts WIth Defined Output Path
+
+A more advanced version of the Compile command, this action will scan through all opened documents in the currently active Sublime Text window, look for any documents that have the `save_compiled_source` pragma directive set, and compile them in order they were found. By default, this action is bound to <kbd>Cmd</kbd><kbd>Opt</kbd><kbd>K</kbd> (macOS) or <kbd>Shift</kbd><kbd>F5</kbd> (Windows/Linux).
+
+
+## Recompile Last Script
+
+Almost the same as the Compile command, with the difference that you don't have to be focused on the document you want to compile. You could be looking at a different file, but the one that you compiled last will be compiled again. By default, this action is bound to <kbd>Cmd</kbd><kbd>Shift</kbd><kbd>K</kbd> (macOS) or <kbd>Ctrl</kbd><kbd>F5</kbd> (Windows/Linux).
+
+
+## Uncompress Selected Compiled Code
+
+In case the script has been compiled with [Compact Variables](#compact-variables) option enabled, you can quickly reverse this by selecting a portion of the compiled code, then executing this action, in order to replace the obfuscated variable names with non-obfuscated, readable ones. The caveat here is that you can only do this after an executed compilation - you cannot simply take any obfuscated script out there and deobfuscate it like this, because variable rename map of the last successful compilation is required for this process to work.
+
+
+## Play Sound When Compilation Finishes
+
+Another self-explanatory option. Enabling this option will play a short plucky sound if the compilation was completed successfully. You can replace this sound with your own by following these steps:
+
+1. Open the command pallete in Sublime Text (<kbd>Cmd</kbd><kbd>Shift</kbd><kbd>P</kbd> on macOS or <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd> on Windows/Linux)
+2. Search for "Package Control: List Unmanaged Packages" command
+3. Type `KSP` to find "KSP (Kontakt Script Processor)" in the list
+4. Press <kbd>Enter</kbd>. This will open your operating system's file explorer focused on the folder where SublimeKSP
+5. In this folder you should see a subfolder called "sounds". Open it and replace "finished.wav" with an audio file of your choice (WAV and AIFF formats should work)
+
+
+## Remove Indents
+
+Yet another self-explanatory option. Enabling this option will produce compiled code without any indentation. Empty lines are always removed during compilation, as a consequence of creating the [AST](https://en.wikipedia.org/wiki/Abstract_syntax_tree).
+
+
+## Compact Variables
+
+Enabling this option will obfuscate all variable names to a 5-character SHA1 hash based on their original names. This will considerably reduce the file size of the compiled script, which can result in faster script applying/parsing on Kontakt's end. However, debugging obfuscated scripts becomes a near impossibility as a consequence. [Choose your destiny](https://sounds-for-synths.com/legacy/_choosedestiny.png), as they say!
+
+
+## Extra Syntax Checks
+
+Enabling this option will execute additional syntax checks during compilation: expression types, statement types, declarations, and raise errors if they are found. It is recommended to enable this option at all times. It may increase compilation time with larger scripts, though.
+
+
+## Optimize Compiled Code
+
+Enabling this option is not possible unless Extra Syntax Checks option is enabled first. Once enabled, the compiler will be instructed to simplify expressions as much as possible (for example any math operations involving constants and/or literals will be calculated and the result will be used in the compiled result, instead of the whole expression), to find and remove unused functions, and to find and remove unused variables. In a lot of cases having this option enabled can significantly reduce the size of the compiled script.
+
+
+## Additional Branch Optimization
+
+Enabling this option is not possible unless Extra Syntax Checks option is enabled first. Once enabled, the compiler will be instructed to run an additional optimization of branching statements executed before checking variable declarations, which allows using if-else with defines. Example:
+
+<table><tr><th>SublimeKSP</th></tr>
+<tr><td>
+
+```
+define TEST := 5
+
+on init
+   if TEST > 7
+        declare some_var
+   end if
+
+   message(some_var)
+end on
+```
+
+</td></tr></table>
+
+This code will produce an error because the condition is false.
+
+
+## Add Compilation Date/Time Command
+
+Enabling this option will add a comment atop the compiled code which contains the compilation date and time. Easy!
+
+
+## Combine Duplicate Callbacks
+
+Enabling this option will look for duplicate callback declarations (which can sometimes happen when importing source code from other files), and merge them into a single callback, in order they were found. Example:
+
+<table><tr><th>&nbsp;<img width="180px">SublimeKSP<img width="180px">&nbsp;</th><th>&nbsp;<img width="210px">KSP<img width="210px">&nbsp;</th></tr>
+<tr><td valign="top">
+
+```
+on note
+    play_note(EVENT_NOTE + 12, EVENT_VELOCITY, 0, -1)
+end on
+
+on note
+    change_tune(EVENT_ID, -120000, 0)
+end on
+```
+
+</td><td valign="top">
+
+```
+on note
+    play_note($EVENT_NOTE + 12, $EVENT_VELOCITY, 0, -1)
+    change_tune($EVENT_ID, -120000, 0)
+end on
+```
+
+</td></tr></table>
+
+
+## Sanitize Behavior of `exit` Command
+
+This option enables a workaround for a bug in behavior of `exit` KSP command that existed until Kontakt 7.5. If you have a function which uses this command at the beginning of its body, calling it would collapse the entire function call stack, instead of only existing just the called function (as per description in KSP reference). The workaround inserts a dummy no-op statement before `exit`, which prevents the function call stack collapse.
+
+If you are developing for Kontakt versions before 7.5, absolutely make sure this option is enabled, otherwise you can disable it.
+
+
+## Enable Completions for Vanilla KSP Built-ins
+
+Modifying this option requires a full restart of Sublime Text. Once enabled, SublimeKSP plugin will offer additional syntax completions for built-in KSP constants and variables which contain the type specifier (`$`, `%`, `~`, `?`, `@`, `!`). By default, only the shortened completions are available.
+
+
+## SublimeKSP Documentation
+
+Executing this action will open your default Web browser (if it's not already running) and open this Wiki.
+
+
+## About SublimeKSP
+
+Executing this action will open your default Web browser (if it's not already running) and open the README file of this repository.
