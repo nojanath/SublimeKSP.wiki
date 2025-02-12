@@ -70,7 +70,7 @@ The path specified after the `import` keyword can be one of the following:
 - folder (in which case all files with .ksp extension within that folder will be imported, in order)
 - URL (`http://` or `https://`)
 
-Pressing <key>Opt</key><key>O</key> (macOS) or <key>Alt</key><key>O</key> (Windows) when the text input cursor is focused on the line which imports a whole folder will open all .ksp files within that folder in a new Sublime Text window.
+Pressing <key>Opt</key><key>O</key> (macOS) or <key>Alt</key><key>O</key> (Windows) when the text input cursor is focused on the line which imports a file will open that file in a new Sublime Text tab. In case the imported path is a folder, all .ksp files within that folder will be opened in a new Sublime Text window.
 
 
 ## Pragma
@@ -97,11 +97,12 @@ It is possible to control how the compiler operates by using pragma directives. 
 
 <sup>1</sup> If used on its own, this compiler option also force-enables `extra_syntax_checks`!
 
-`save_compiled_source` instructs the compiler to save the compiled code to a file upon successful compilation. This is useful since it makes it easier to automatically update the script in Kontakt, which since version 4.2 has a feature that lets you link the source code to a certain text file. The path can be absolute or relative (note that in order to make relative paths work, the file has to be saved to disk beforehand!). It is possible to use multiple `save_compiled_source` pragmas in order to save the compiled code to multiple files simultaneously.
+`save_compiled_source` instructs the compiler to save the compiled code to a file upon successful compilation. This is useful since it makes it easier to automatically update the script in Kontakt, which since version 4.2 has a feature that lets you link the source code to a certain text file. The path can be absolute or relative (note that in order to make relative paths work, the file has to be saved to disk beforehand!). It is possible to use multiple `save_compiled_source` pragmas in order to save the compiled code to multiple files simultaneously. Pressing <key>Opt</key><key>O</key> (macOS) or <key>Alt</key><key>O</key> (Windows) when the text input cursor is focused on a line with this pragma will open the target file in a new Sublime Text tab.
 
 `preserve_names` instructs the compiler to exempt the specified variable from name obfuscation (e.g. if you want to use them with the various load/save array KSP functions and want the file names to be intelligible). This pragma only takes one variable as its argument, and variable type specifier is not required.
 
 `compile_with` and `compile_without` forces the script to be compiled with a particular compiler option enabled or disabled. The way this works under the hood is as follows: the compiler is first scanning for all `compile_with` pragmas and collects them, then scans for all `compile_without` pragmas. However if the same compiler option is found twice, only the first match will be taken into account. Effectively, this means that `compile_with` pragmas take precedence over `compile_without` pragmas, and that one should be very careful not to define multiple pragmas for the same compiler option!
+
 
 ## Comments
 
@@ -773,7 +774,7 @@ In short, the benefits of taskfuncs/TCM are as follows:
 - Taskfuncs are reentrant (if a function is interrupted by a `wait()`, a second execution of it will not override values that are needed after the `wait()` ends).
 - Even if the `wait()` function is not used, the script developer benefits from being able to use parameters and return values without the significant increase to the size of the compiled code that inlined functions can result in.
 
-In order to use taskfuncs, you need to add `tcm.init(<stack_depth>)` to the `on init` callback, where `<stack_depth>` is the size of the per-callback stacks. You also need to replace `wait()` with `tcm.wait()` inside the taskfunc body in order to ensure proper reentrance. Invoking a task function is identical to invoking an inlined function (`call` keyword is not used), but do note that `call` keyword will be added by the compiler. Here is an example in action:
+In order to use taskfuncs, you need to add `tcm.init(<stack_depth>)` to the `on init` callback, where `<stack_depth>` is the size of the per-callback stacks. You also need to replace `wait()` with `tcm.wait()` inside the taskfunc body in order to ensure proper reentrance. `wait_ticks()` and `wait_async()` also have their TCM variants, as well (which are, obviously, `tcm.wait_ticks()` and `tcm.wait_async()`). Invoking a task function is identical to invoking an inlined function (`call` keyword is not used), but do note that `call` keyword will be added by the compiler. Here is an example in action:
 
 <table><tr><th>SublimeKSP</th><th>KSP</th></tr>
 <tr><td valign="top">
