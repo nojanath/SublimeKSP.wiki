@@ -1658,9 +1658,9 @@ event_id -> par_0 := value  // event_id -> 0 := value will NOT work!
 </td></tr></table>
 
 
-## Setting UI Control Properties
+## UI Widget Control Parameter Setters
 
-These commands take an optional number of arguments, so that the compiled code doesn't get unnecessarily bloated. There is a command for each type of UI widget, they have been chosen to set the most commonly used properties of each widget. There is also a `set_bounds(x, y, width, height)` that works with any type of UI widget. Below is a list of all the commands and their arguments. The first argument is the widget you want to use, it can either be its literal name or its UI ID.
+This extended syntax allows for tidier scripts by condensing setting of various UI widget control parameters to one line of code. These commands take an optional number of arguments, so that the compiled code doesn't get unnecessarily bloated. There is a command for each type of UI widget, they have been chosen to set the most commonly used properties of each widget. There is also a `set_bounds(x, y, width, height)` that works with any type of UI widget. Below is a list of all the commands and their arguments. The first argument is the widget you want to use, it can either be its literal name or its UI ID.
 
 <table><tr><th>SublimeKSP</th></tr>
 <tr><td>
