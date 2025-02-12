@@ -1818,7 +1818,7 @@ Enabling this option will add a comment atop the compiled code which contains th
 
 Enabling this option will look for duplicate callback declarations (which can sometimes happen when importing source code from other files), and merge them into a single callback, in order they were found. Example:
 
-<table><tr><th>&nbsp;<img width="180px">SublimeKSP<img width="180px">&nbsp;</th><th>&nbsp;<img width="210px">KSP<img width="210px">&nbsp;</th></tr>
+<table><tr><th>SublimeKSP</th><th>KSP</th></tr>
 <tr><td valign="top">
 
 ```
