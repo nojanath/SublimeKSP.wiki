@@ -446,14 +446,15 @@ end on
 
 ## String Array Improvements
 
-You can now declare and initialize a string array on the same line, like you would an integer or real array. If you initialize it with one string only, the whole array will contain that same string.
+You can now declare and initialize a string array on the same line, like you would an integer or real array. If you initialize it with one string only, the whole array will contain that same string. If you specify empty strings in the inline initialization list, they will be omitted from the compiled code.
 
 <table><tr><th>&nbsp;<img width="175px">SublimeKSP<img width="175px">&nbsp;</th><th>&nbsp;<img width="150px">KSP<img width="150px">&nbsp;</th></tr>
 <tr><td valign="top">
 
 ```
-declare !textArray[2] := ("string 1", "string 2") 
+declare !textArray[2]   := ("string 1", "string 2") 
 declare !textArray2[15] := ("initial text")
+declare !textArray3[6]  := ("", "only", "", "odd", "", "indices")
 ```
 
 </td><td valign="top">
@@ -472,6 +473,11 @@ while ($i < num_elements(!textArray2))
     !textArray2[$i] := "initial text"
     inc($i)
 end while
+
+declare !textArray3[6]
+!textArray3[1] := "only"
+!textArray3[3] := "odd"
+!textArray3[5] := "indices"
 ```
 
 </td></tr></table>
