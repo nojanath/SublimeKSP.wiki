@@ -72,6 +72,8 @@ The path specified after the `import` keyword can be one of the following:
 
 Pressing <key>Opt</key><key>O</key> (macOS) or <key>Alt</key><key>O</key> (Windows/Linux) when the text input cursor is focused on the line which imports a file will open that file in a new Sublime Text tab. In case the imported path is a folder, all .ksp files within that folder will be opened in a new Sublime Text window.
 
+If you add the `__IGNORE__` directive anywhere in a .ksp file, this file will be ignored when importing. This can come in handy when importing whole folders.
+
 
 ## Pragma
 
