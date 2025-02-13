@@ -442,8 +442,6 @@ end on
 </td></tr></table>
 
 
-
-
 ## String Array Improvements
 
 You can now declare and initialize a string array on the same line, like you would an integer or real array. If you initialize it with one string only, the whole array will contain that same string. If you specify empty strings in the inline initialization list, they will be omitted from the compiled code.
@@ -452,32 +450,36 @@ You can now declare and initialize a string array on the same line, like you wou
 <tr><td valign="top">
 
 ```
-declare !textArray[2]   := ("string 1", "string 2") 
-declare !textArray2[15] := ("initial text")
-declare !textArray3[6]  := ("", "only", "", "odd", "", "indices")
+on init
+    declare !textArray[2]   := ("string 1", "string 2") 
+    declare !textArray2[15] := ("initial text")
+    declare !textArray3[6]  := ("", "only", "", "odd", "", "indices")
+end on
 ```
 
 </td><td valign="top">
 
 ```
-declare $i
+on init
+    declare $i
 
-declare !textArray[2]
-!textArray[0] := "string 1"
-!textArray[1] := "string 2"
+    declare !textArray[2]
+    !textArray[0] := "string 1"
+    !textArray[1] := "string 2"
 
-declare !textArray2[15]
+    declare !textArray2[15]
 
-$i := 0
-while ($i < num_elements(!textArray2))
-    !textArray2[$i] := "initial text"
-    inc($i)
-end while
+    $i := 0
+    while ($i < num_elements(!textArray2))
+        !textArray2[$i] := "initial text"
+        inc($i)
+    end while
 
-declare !textArray3[6]
-!textArray3[1] := "only"
-!textArray3[3] := "odd"
-!textArray3[5] := "indices"
+    declare !textArray3[6]
+    !textArray3[1] := "only"
+    !textArray3[3] := "odd"
+    !textArray3[5] := "indices"
+end on
 ```
 
 </td></tr></table>
@@ -491,9 +493,11 @@ When you declare an array and initialize its elements on the same line, it is no
 <tr><td>
 
 ```
-declare myArray[] := (79, 34, 22, 58)
-declare !strings[] := ("foo", "bar")
-message(myArray.SIZE)    // message(4)
+on init
+    declare myArray[]  := (79, 34, 22, 58)
+    declare !strings[] := ("foo", "bar")
+    message(myArray.SIZE)    // message(4)
+end on
 ```
 
 </td></tr></table>
@@ -583,33 +587,35 @@ You can declare a set of integer constants in a block. This is similar to enums 
 <tr><td>
 
 ```
-{{ EXAMPLE 1 }}
+on init
+    {{ EXAMPLE 1 }}
 
-const colours
-    WHITE := 0xFFFFFF
-    BLACK := 0x000000
-    RED   := 0xFF0000
-    GREEN := 0x00FF00
-    BLUE  := 0x0000FF
-end const
+    const colours
+        WHITE := 0xFFFFFF
+        BLACK := 0x000000
+        RED   := 0xFF0000
+        GREEN := 0x00FF00
+        BLUE  := 0x0000FF
+    end const
 
-message(colours.SIZE)    // How many elements are in colours.
-message(colours.BLACK)   // message(0)
-message(colours[0])      // message(16777215)
+    message(colours.SIZE)    // How many elements are in colours.
+    message(colours.BLACK)   // message(0)
+    message(colours[0])      // message(16777215)
 
-{{ EXAMPLE 2 }}
+    {{ EXAMPLE 2 }}
 
-const types
-    SEQUENCER    // Auto-generated 0
-    LFO          // Auto-generated 1
-    GRID         // Auto-generated 2
-end const
+    const types
+        SEQUENCER    // Auto-generated 0
+        LFO          // Auto-generated 1
+        GRID         // Auto-generated 2
+    end const
 
-declare read ui_slider slider(0, types.SIZE - 1)
+    declare read ui_slider slider(0, types.SIZE - 1)
 
-if slider = types.SEQUENCER
-    message(types[slider])
-end if
+    if slider = types.SEQUENCER
+        message(types[slider])
+    end if
+end on
 ```
 
 </td></tr></table>
@@ -923,7 +929,11 @@ end function
 
 function foo() override
     // this one will be used instead 
-end taskfunc
+end function
+
+on note
+    call foo()
+end on
 ```
 
 </td></tr></table>
@@ -972,19 +982,22 @@ You can also make properties that behave like array variables - even with more t
 <tr><td valign="top">
 
 ```
-declare data[100]  // 10 rows, 10 columns
+on init
+    declare data[100]  // 10 rows, 10 columns
 
-property matrix
-    function get(x, y) -> result
-        result := data[x * 10 + y]
-    end function
+    property matrix
+        function get(x, y) -> result
+            result := data[x * 10 + y]
+        end function
 
-    function set(x, y, value)
-        data[x * 10 + y] := value
-    end function
-end property
+        function set(x, y, value)
+            data[x * 10 + y] := value
+        end function
+    end property
 
-matrix[4, 5] := 10
+    matrix[4, 5] := 10
+    message(matrix[4, 5])
+end on
 ```
 
 </td></tr></table>
@@ -1183,9 +1196,10 @@ There is a also short way of iterating a one line macro. Simply put the line you
 ```
 define NUM_MENUS := 20
 
-declare ui_menu menus[NUM_MENUS]
-
-iterate_macro(add_menu_item(menus#n#, "Item", 0)) := 0 to NUM_MENUS - 1
+on init
+    declare ui_menu menus[NUM_MENUS]
+    iterate_macro(add_menu_item(menus#n#, "Item", 0)) := 0 to NUM_MENUS - 1
+end on
 ```
 
 </td></tr></table>
@@ -1393,12 +1407,14 @@ This extended syntax is used to create arrays with multiple dimensions. These ca
 <tr><td>
 
 ```
-declare array[2, 3] := (1, 4, 6, 3, 7, 7)   // 2D array with its 6 elements initialised.
-array[0, 1] := 100
-message(array[0, 1])
-message(array.SIZE_D2)
-load_array(_array, 1)                       // When referencing the whole (raw) array, prefix the name with underscore
-declare !text[2, 2, 2] := ("text")          // 3D array, all elements initialised to "text"
+on init
+    declare array[2, 3] := (1, 4, 6, 3, 7, 7)   // 2D array with its 6 elements initialised.
+    array[0, 1] := 100
+    message(array[0, 1])
+    message(array.SIZE_D2)
+    load_array(_array, 1)                       // When referencing the whole (raw) array, prefix the name with underscore
+    declare !text[2, 2, 2] := ("text")          // 3D array, all elements initialised to "text"
+end on
 ```
 
 </td></tr></table>
@@ -1412,10 +1428,14 @@ UI arrays are simply duplicates of the declared UI widget, which can be accessed
 
 ```
 define NUM_CONTROLS := 40
-declare pers ui_slider volumeSliders[NUM_CONTROLS] (0, 100)
-declare ui_table tables[40] [100](2, 4, 100)
-declare ui_switch switches[2, 2]
-_switches0 -> value := 1 // Access the variable name of a multi-dim UI array with an underscore
+
+on init
+    declare pers ui_slider volumeSliders[NUM_CONTROLS] (0, 100)
+    declare ui_table tables[40] [100](2, 4, 100)
+    declare ui_switch switches[2, 2]
+
+    _switches0 -> value := 1    // Access the variable name of a multi-dim UI array with an underscore
+end on
 ```
 
 </td></tr></table>
@@ -1467,9 +1487,11 @@ Lists are a simple construct that allow you to append values to the end without 
 <tr><td>
 
 ```
-declare list controlIds[]
-list_add(controlIds, get_ui_id(slider0))
-list_add(controlIds, get_ui_id(slider1))
+on init
+    declare list controlIds[]
+    list_add(controlIds, get_ui_id(slider0))
+    list_add(controlIds, get_ui_id(slider1))
+end on
 ```
 
 </td></tr></table>
@@ -1480,22 +1502,24 @@ Instead of using a whole lot of `list_add()` commands, you can declare a list an
 <tr><td>
 
 ```
-list !menuItemText[]
-    "Oscillator"
-    "Filter"  
-    "LFO"
-end list
+on init
+    list !menuItemText[]
+        "Oscillator"
+        "Filter"  
+        "LFO"
+    end list
 
-message(menuItemText[0])
-message(menuItemText.SIZE)
+    message(menuItemText[0])
+    message(menuItemText.SIZE)
 
-list myList[]
-    99
-    24
-    get_ui_id(volSlider)
-    get_ui_id(tuneSlider)
-    get_ui_id(panSlider)
-end list
+    list myList[]
+        99
+        24
+        get_ui_id(volSlider)
+        get_ui_id(tuneSlider)
+        get_ui_id(panSlider)
+    end list
+end on
 ```
 
 </td></tr></table>
@@ -1564,7 +1588,7 @@ on init
 
 Structs are a data structure for variables. They are used to group together a set of similar variables. While not as fully featured as structs you might find in other programming languages, they are nonetheless useful. They can be considered to be instances of [families](#families), rather than fully fledged structures.
 
-First, a struct is declared by using a block that starts with `struct <name>` and ends with `end struct`. Inside this block you can only put variable declarations, and nothing else. Once this struct is created, instances of it can be declared in your script like so: `declare &<name> <instanceName>`, where `<name>` is the name of the struct block, and `<instanceName>` is the name of the specific instance you want to create. The `&` symbol is required for the compiler to know that it's dealing with a data structure. Structs can also be declared as arrays or multidimensional arrays: `declare &<name> <instanceName>[20]`. Structs can also have other structs as members - simply declare another struct inside the struct block. Members of the struct are accessed with operator `.`, similar to families.
+First, a struct is declared by using a block that starts with `struct <name>` and ends with `end struct`. It doesn't have to be declared inside `on init` callback. Inside this block, you can only put variable declarations - and nothing else. Once this struct is created, instances of it can be declared in your script like so: `declare &<name> <instanceName>`, where `<name>` is the name of the struct block, and `<instanceName>` is the name of the specific instance you want to create. The `&` symbol is required for the compiler to know that it's dealing with a data structure. Structs can also be declared as arrays or multidimensional arrays: `declare &<name> <instanceName>[20]`. Structs can also have other structs as members - simply declare another struct inside the struct block. Members of the struct are accessed with operator `.`, similar to families.
 
 Notes:
 - Arrays or multidimensional arrays of structs will have `.SIZE` constants generated.
@@ -1696,18 +1720,22 @@ set_wavetable3d_properties(wavetable, wt_zone, bg_color, bg_alpha, wavetable_col
 <tr><td>
     
 ```
-declare pers ui_switch onSwitch
-set_switch_properties(onSwitch, "", "")
-set_bounds(onSwitch, 0, 0, 20, 20)
+on init
+    declare pers ui_switch onSwitch
 
-declare pers ui_slider volumeSliders[4](0, 1000000)
+    set_switch_properties(onSwitch, "", "")
+    set_bounds(onSwitch, 0, 0, 20, 20)
 
-for i := 0 to num_elements(volumeSliders) - 1
-    set_slider_properties(volumeSliders[i], 500000, "Knob")
+    declare pers ui_slider volumeSliders[4](0, 1000000)
 
-    // We don't need to set width or height, so we can leave those arguments out
-    set_bounds(volumeSliders[i], 10 + i * 50, 10)
-end for
+    declare i
+    for i := 0 to num_elements(volumeSliders) - 1
+        set_slider_properties(volumeSliders[i], 500000, "Knob")
+
+        // We don't need to set width or height, so we can leave those arguments out
+        set_bounds(volumeSliders[i], 10 + i * 50, 10)
+    end for
+end on
 ```
 
 </td></tr></table>
