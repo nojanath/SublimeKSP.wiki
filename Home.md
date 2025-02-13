@@ -1738,7 +1738,7 @@ There are a number of actions and options which govern various aspects of the pl
 
 Very self-explanatory. This action will compile the currently focused document in Sublime Text. After compilation, the source code will be available in the operating system's clipboard. Additionally, source code can be piped to one or more files using the `save_compiled_source` [pragma directive](#pragma). By default, this action is bound to <kbd>Cmd</kbd><kbd>K</kbd> (macOS) and <kbd>F5</kbd> on Windows/Linux.
 
-You can monitor the compilation progress in Sublime Text's status bar, or the console which you can open via View > Show Console, or by pressing <kbd>Cmd</kbd><kbd>`</kbd> (macOS) or <kbd>Ctrl></kbd><kbd>`</kbd> (Windows/Linux).
+You can monitor the compilation progress in Sublime Text's status bar, or the console which you can open via View > Show Console, or by pressing <kbd>Cmd</kbd><kbd>\`</kbd> (macOS) or <kbd>Ctrl></kbd><kbd>\`</kbd> (Windows/Linux).
 
 
 ## Compile All Open Scripts WIth Defined Output Path
