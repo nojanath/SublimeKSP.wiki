@@ -402,7 +402,7 @@ make_instr_persistent($selected_tab)
 
 This is a fairly self-explanatory syntax extension. You can now specify a string by using single quotes (`''`) instead of double quotes (`""`). Note that you need to escape _both_ single and double quote characters, if you want to use them in a single-quoted string!
 
-<table><tr><th>SublimeKSP</th></tr>
+<table><tr><th>&nbsp;<img width="225px">SublimeKSP<img width="225px">&nbsp;</th></tr>
 <tr><td>
 
 ```
