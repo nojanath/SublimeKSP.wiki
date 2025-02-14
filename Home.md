@@ -5,7 +5,7 @@ SublimeKSP is a plugin for Sublime Text 3 and 4, developed by [Nils Liberg](http
 
 # Basic Usage
 
-Although it is possible to use just the standard editing facilities of Sublime Text and copy-paste the code to Kontakt, it is also possible to compile your scripts by pressing <kbd>Cmd</kbd><kbd>K</kbd> (macOS) and/or <kbd>F5</kbd> on Windows/Linux. By doing so you can check for errors (activate the `Extra Syntax Checks` option for even more elaborate error checking) and you can use an extended script language syntax which makes it easier to write and maintain scripts.
+Although it is possible to use just the standard editing facilities of Sublime Text and copy-paste the code to Kontakt, it is also possible to compile your scripts by pressing <kbd>Cmd</kbd><kbd>K</kbd> (macOS) and/or <kbd>F5</kbd> on Windows/Linux. By doing so you can check for errors (activate the [Extra Syntax Checks](#extra-syntax-checks) compiler option for even more elaborate error checking) and you can use an extended script language syntax which makes it easier to write and maintain scripts.
 
 You can switch to KSP syntax highlighting by pressing <kbd>Cmd</kbd><kbd>Shift</kbd><kbd>P</kbd> (macOS) or <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd> (Windows/Linux),
 then typing "KSP" and selecting "Set Syntax: KSP" from the list of filtered commands. Alternatively, you can use the drop-down menu in the bottom right of Sublime Text's status bar.
@@ -70,7 +70,7 @@ The path specified after the `import` keyword can be one of the following:
 - folder (in which case all files with .ksp extension within that folder will be imported, in order)
 - URL (`http://` or `https://`)
 
-Pressing <key>Opt</key><key>O</key> (macOS) or <key>Alt</key><key>O</key> (Windows/Linux) when the text input cursor is focused on the line which imports a file will open that file in a new Sublime Text tab. In case the imported path is a folder, all .ksp files within that folder will be opened in a new Sublime Text window.
+Pressing <kbd>Opt</kbd><kbd>O</kbd> (macOS) or <kbd>Alt</kbd><kbd>O</kbd> (Windows/Linux) when the text input cursor is focused on the line which imports a file will open that file in a new Sublime Text tab. In case the imported path is a folder, all .ksp files within that folder will be opened in a new Sublime Text window.
 
 If you add the `__IGNORE__` directive anywhere in a .ksp file, this file will be ignored when importing. This can come in handy when importing whole folders.
 
@@ -99,7 +99,7 @@ It is possible to control how the compiler operates by using pragma directives. 
 
 <sup>1</sup> If used on its own, this compiler option also force-enables `extra_syntax_checks`!
 
-`save_compiled_source` instructs the compiler to save the compiled code to a file upon successful compilation. This is useful since it makes it easier to automatically update the script in Kontakt, which since version 4.2 has a feature that lets you link the source code to a certain text file. The path can be absolute or relative (note that in order to make relative paths work, the file has to be saved to disk beforehand!). It is possible to use multiple `save_compiled_source` pragmas in order to save the compiled code to multiple files simultaneously. Pressing <key>Opt</key><key>O</key> (macOS) or <key>Alt</key><key>O</key> (Windows/Linux) when the text input cursor is focused on a line with this pragma will open the target file in a new Sublime Text tab.
+`save_compiled_source` instructs the compiler to save the compiled code to a file upon successful compilation. This is useful since it makes it easier to automatically update the script in Kontakt, which since version 4.2 has a feature that lets you link the source code to a certain text file. The path can be absolute or relative (note that in order to make relative paths work, the file has to be saved to disk beforehand!). It is possible to use multiple `save_compiled_source` pragmas in order to save the compiled code to multiple files simultaneously. Pressing <kbd>Opt</kbd><kbd>O</kbd> (macOS) or <kbd>Alt</kbd><kbd>O</kbd> (Windows/Linux) when the text input cursor is focused on a line with this pragma will open the target file in a new Sublime Text tab.
 
 `preserve_names` instructs the compiler to exempt the specified variable from name obfuscation (e.g. if you want to use them with the various load/save array KSP functions and want the file names to be intelligible). This pragma only takes one variable as its argument, and variable type specifier is not required.
 
@@ -581,7 +581,7 @@ end on
 
 ## Constant Blocks
 
-You can declare a set of integer constants in a block. This is similar to enums in C/C++, in a way. The value of the constants can optionally be automatic, whereby the first one has a value of 0 and each one declared afterwards is incremented. An integer array with the name of the constant block is also generated, though as usual if you do not use it, the compiler will remove it when `Optimize Compiled Code` option is enabled.
+You can declare a set of integer constants in a block. This is similar to enums in C/C++, in a way. The value of the constants can optionally be automatic, whereby the first one has a value of 0 and each one declared afterwards is incremented. An integer array with the name of the constant block is also generated, though as usual if you do not use it, the compiler will remove it when [Optimize Compiled Code](#optimize-compiled-code) compiler option is enabled.
 
 <table><tr><th>SublimeKSP</th></tr>
 <tr><td>
@@ -1823,7 +1823,7 @@ Enabling this option is not possible unless Extra Syntax Checks option is enable
 
 ## Additional Branch Optimization
 
-Enabling this option is not possible unless Extra Syntax Checks option is enabled first. Once enabled, the compiler will be instructed to run an additional optimization of branching statements executed before checking variable declarations, which allows using if-else with defines. Example:
+Enabling this option is not possible unless [Extra Syntax Checks](#extra-syntax-checks) option is enabled first. Once enabled, the compiler will be instructed to run an additional optimization of branching statements executed before checking variable declarations, which allows using if-else with defines. Example:
 
 <table><tr><th>SublimeKSP</th></tr>
 <tr><td>
@@ -1843,6 +1843,18 @@ end on
 </td></tr></table>
 
 This code will produce an error because the condition is false.
+
+
+## Indent Size In Compiled Code
+
+This option is "hidden", in the way that you need to manually enter it in your KSP.sublime-settings file. To do so,
+
+1. Set the syntax to KSP
+2. Open the command pallete in Sublime Text (<kbd>Cmd</kbd><kbd>Shift</kbd><kbd>P</kbd> on macOS or <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd> on Windows/Linux)
+3. Search for "Preferences: Settings - Syntax Specific" command
+4. Add the following line with the number of spaces you want the indent to be: `"ksp_compiled_code_tab_size": 4,`
+
+Note that this option is only taken into account if [Remove Indents](#remove-indents) option is disabled!
 
 
 ## Add Compilation Date/Time Command
