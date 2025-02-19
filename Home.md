@@ -1847,14 +1847,7 @@ This code will produce an error because the condition is false.
 
 ## Indent Size In Compiled Code
 
-This option is "hidden", in the way that you need to manually enter it in your KSP.sublime-settings file. To do so,
-
-1. Set the syntax to KSP
-2. Open the command pallete in Sublime Text (<kbd>Cmd</kbd><kbd>Shift</kbd><kbd>P</kbd> on macOS or <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd> on Windows/Linux)
-3. Search for "Preferences: Settings - Syntax Specific" command
-4. Add the following line with the number of spaces you want the indent to be: `"ksp_compiled_code_tab_size": 4,`
-
-Note that this option is only taken into account if [Remove Indents](#remove-indents) option is disabled!
+This option specifies how many spaces an indent in compiled code will be. Default value is 2. Note that this option is only taken into account if [Remove Indents](#remove-indents) option is disabled!
 
 
 ## Add Compilation Date/Time Command
