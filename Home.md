@@ -103,7 +103,7 @@ It is possible to control how the compiler operates by using pragma directives. 
 
 `preserve_names` instructs the compiler to exempt the specified variable from name obfuscation (e.g. if you want to use them with the various load/save array KSP functions and want the file names to be intelligible). This pragma only takes one variable as its argument, and variable type specifier is not required.
 
-`compile_with` and `compile_without` forces the script to be compiled with a particular compiler option enabled or disabled. The way this works under the hood is as follows: the compiler is first scanning for all `compile_with` pragmas and collects them, then scans for all `compile_without` pragmas. However if the same compiler option is found twice, only the first match will be taken into account. Effectively, this means that `compile_with` pragmas take precedence over `compile_without` pragmas, and that one should be very careful not to define multiple pragmas for the same compiler option!
+`compile_with` and `compile_without` options force the script to be compiled with a particular compiler option enabled or disabled. The way this works under the hood is as follows: the compiler is first scanning for all `compile_with` pragmas and collects them, then scans for all `compile_without` pragmas. However if the same compiler option is found twice, only the first match will be taken into account. Effectively, this means that `compile_with` pragmas take precedence over `compile_without` pragmas, and that one should be very careful not to define multiple pragmas for the same compiler option!
 
 
 ## Comments
