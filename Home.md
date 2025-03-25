@@ -10,7 +10,7 @@ Although it is possible to use just the standard editing facilities of Sublime T
 You can switch to KSP syntax highlighting by pressing <kbd>Cmd</kbd><kbd>Shift</kbd><kbd>P</kbd> (macOS) or <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd> (Windows/Linux),
 then typing "KSP" and selecting "Set Syntax: KSP" from the list of filtered commands. Alternatively, you can use the drop-down menu in the bottom right of Sublime Text's status bar.
 
-Files with `.ksp` extension will load with KSP syntax highlighting automatically enabled. Files with `.txt` extension  will do the same if the plugin succeeds at identifying it as a valid KSP script. Please note that the detection takes place as soon as you open a file - not when you save it!
+Files with `.ksp` extension will load with KSP syntax highlighting automatically enabled. Files with `.txt` extension  will do the same if the plugin succeeds at identifying it as a valid KSP script. Please note that the detection takes place as soon as you open a file or paste some code into an empty tab in Sublime Text - not when you save it!
 
 When you open a file, the plugin will examine the end-of-line characters and automatically normalize them if line endings were incorrect previously. It will not automatically save changes in this case, so if a newly opened file looks as if it has been modified, it's because of this type of automatic EOL normalization.
 
