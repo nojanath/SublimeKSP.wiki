@@ -1857,7 +1857,7 @@ Enabling this option will add a comment atop the compiled code which contains th
 
 ## Combine Duplicate Callbacks
 
-Enabling this option will look for duplicate callback declarations (which can sometimes happen when importing source code from other files), and merge them into a single callback, in order they were found. Example:
+Enabling this option will look for duplicate callback declarations (which can sometimes happen when importing source code from other files), and merge them into a single callback, in order in which they were found. Example:
 
 <table><tr><th>SublimeKSP</th><th>KSP</th></tr>
 <tr><td valign="top">
