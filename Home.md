@@ -1886,7 +1886,7 @@ end on
 
 ## Sanitize Behavior of `exit` Command
 
-This option enables a workaround for a bug in behavior of `exit` KSP command that existed until Kontakt 7.5. If you have a function which uses this command at the beginning of its body, calling it would collapse the entire function call stack, instead of only existing just the called function (as per description in KSP reference). The workaround inserts a dummy no-op statement before `exit`, which prevents the function call stack collapse.
+This option enables a workaround for a bug in behavior of `exit` KSP command that existed until Kontakt 7.5. If you have a function which uses this command at the beginning of its body, calling it would collapse the entire function call stack, instead of only exiting just the called function (as per description in KSP reference). The workaround inserts a dummy no-op statement before `exit`, which prevents the function call stack collapse.
 
 If you are developing for Kontakt versions before 7.5, absolutely make sure this option is enabled, otherwise you can disable it.
 
