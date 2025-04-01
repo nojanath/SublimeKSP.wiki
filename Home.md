@@ -10,9 +10,9 @@ Although it is possible to use just the standard editing facilities of Sublime T
 You can switch to KSP syntax highlighting by pressing <kbd>Cmd</kbd><kbd>Shift</kbd><kbd>P</kbd> (macOS) or <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd> (Windows/Linux),
 then typing "KSP" and selecting "Set Syntax: KSP" from the list of filtered commands. Alternatively, you can use the drop-down menu in the bottom right of Sublime Text's status bar.
 
-Files with `.ksp` extension will load with KSP syntax highlighting automatically enabled. Files with `.txt` extension  will do the same if the plugin succeeds at identifying it as a valid KSP script. Please note that the detection takes place as soon as you open a file or paste some code into an empty tab in Sublime Text - not when you save it!
+Files with `.ksp` extension will load with KSP syntax highlighting automatically enabled. Files with `.txt` and `.log` extensions will do the same if the plugin succeeds at identifying them as a valid KSP script. Please note that the detection takes place as soon as you open a file or paste some code into an empty tab in Sublime Text - not when you save it!
 
-When you open a file, the plugin will examine the end-of-line characters and automatically normalize them if line endings were incorrect previously. It will not automatically save changes in this case, so if a newly opened file looks as if it has been modified, it's because of this type of automatic EOL normalization.
+When you open a file, the plugin will examine the end-of-line characters and automatically normalize them if they were inconsistent previously. It will not automatically save changes in this case, so if a newly opened file looks as if it has been modified, this is the reason.
 
 SublimeKSP plugin- and compiler-related actions and options are found in `Tools > SublimeKSP` menu, which will be displayed only when a valid KSP file is focused in Sublime Text. You can also use Sublime Text's Command Palette and search for `KSP`. A more detailed explanation of these options can be found in the [SublimeKSP Options](#sublimeksp-options) section.
 
@@ -96,6 +96,7 @@ It is possible to control how the compiler operates by using pragma directives. 
 | `add_compile_date`           |
 | `combine_callbacks`          |
 | `sanitize_exit_command`      |
+| `write_log_on_fail`          |
 
 <sup>1</sup> If used on its own, this compiler option also force-enables `extra_syntax_checks`!
 
@@ -311,15 +312,16 @@ end select
 
 ## Variable Prefixes Are (Mostly) Optional
 
-In standard KSP, it is mandatory to prefix variables with one of the following characters: `$`, `%`, `~`, `?`, `@`, `!` in order to specify their type. With the extended syntax, this is not necessary for integer types (`$`, `%`). For real (`~`, `?`) and string (`@`, `!`) types, prefix is mandatory only on the declaration line. Prefixes can be omitted completely once the variables have been declared (see the last line in the example below).
+In standard KSP, it is mandatory to prefix variables with one of the following characters: `$`, `%`, `~`, `?`, `@`, `!` in order to specify their type. With the extended syntax, this is not necessary for integer types (`$`, `%`). For real (`~`, `?`) and string (`@`, `!`) types, prefix is mandatory only on the declaration line, and only if inline initializers are not specified. Prefixes can be omitted completely once the variables have been declared (see the last line in the example below).
 
 <table><tr><th>&nbsp;<img width="125px">SublimeKSP<img width="125px">&nbsp;</th><th>&nbsp;<img width="125px">KSP<img width="125px">&nbsp;</th></tr>
 <tr><td valign="top">
 
 ```
 declare x := a + b + c
-declare list[4] 
-declare @name  
+declare list[4]
+declare floats[] := (-1.0, 1.0)
+declare @name
 name := 'sustains'
 ```
 
@@ -328,6 +330,7 @@ name := 'sustains'
 ```
 declare $x := $a + $b + $c
 declare %list[4]
+declare ?floats[2] := (-1.0, 1.0)
 declare @name
 @name := "sustains"
 ```
@@ -1775,7 +1778,7 @@ Very self-explanatory. This action will compile the currently focused document i
 You can monitor the compilation progress in Sublime Text's status bar, or the console which you can open via View > Show Console, or by pressing <kbd>Cmd</kbd><kbd>\`</kbd> (macOS) or <kbd>Ctrl></kbd><kbd>\`</kbd> (Windows/Linux).
 
 
-## Compile All Open Scripts WIth Defined Output Path
+## Compile All Open Scripts With Defined Output Path
 
 A more advanced version of the Compile command, this action will scan through all opened documents in the currently active Sublime Text window, look for any documents that have the `save_compiled_source` pragma directive set, and compile them in order they were found. By default, this action is bound to <kbd>Cmd</kbd><kbd>Opt</kbd><kbd>K</kbd> (macOS) or <kbd>Shift</kbd><kbd>F5</kbd> (Windows/Linux).
 
@@ -1799,6 +1802,13 @@ Another self-explanatory option. Enabling this option will play a short plucky s
 3. Type `KSP` to find "KSP (Kontakt Script Processor)" in the list
 4. Press <kbd>Enter</kbd>. This will open your operating system's file explorer focused on the folder where SublimeKSP
 5. In this folder you should see a subfolder called "sounds". Open it and replace "finished.wav" with an audio file of your choice (WAV and AIFF formats should work)
+
+
+## Write Log on Failed Compilation
+
+When this option is enabled, a `.log` file will be created in the same folder where the script you're building is located. This file contains the state of compiled script right before an error was found, which could help in uncovering issues if they are not immediately obvious just from looking at the uncompiled SublimeKSP code (or due to insufficiently exact error reporting).
+
+Note that the `.log` file will NOT be created for scripts which are not saved to a file beforehand!
 
 
 ## Remove Indents
