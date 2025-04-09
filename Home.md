@@ -312,7 +312,7 @@ end select
 
 ## Variable Prefixes Are (Mostly) Optional
 
-In standard KSP, it is mandatory to prefix variables with one of the following characters: `$`, `%`, `~`, `?`, `@`, `!` in order to specify their type. With the extended syntax, this is not necessary for integer types (`$`, `%`). For real (`~`, `?`) and string (`@`, `!`) types, prefix is mandatory only on the declaration line, and only if inline initializers are not specified. Prefixes can be omitted completely once the variables have been declared (see the last line in the example below).
+In standard KSP, it is mandatory to prefix variables with one of the following characters: `$`, `%`, `~`, `?`, `@`, `!` in order to specify their type. With the extended syntax, this is not necessary for integer types (`$`, `%`). For real (`~`, `?`) and string array (`!`) types, prefix is mandatory only on the declaration line, and only if inline initializers are not specified. For string type (`@`), the prefix is mandatory, even if inline initializer exists. Prefixes can be omitted completely once the variables have been declared (see the last line in the example below).
 
 <table><tr><th>&nbsp;<img width="125px">SublimeKSP<img width="125px">&nbsp;</th><th>&nbsp;<img width="125px">KSP<img width="125px">&nbsp;</th></tr>
 <tr><td valign="top">
