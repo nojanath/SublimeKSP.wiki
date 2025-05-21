@@ -604,8 +604,8 @@ on init
     message(colours.SIZE)    // How many elements are in colours.
     message(colours.BLACK)   // message(0)
     message(colours[0])      // message(16777215)
-    message(colours.title)   // message("colours")
-    message(colours.str[1])  // message("BLACK")
+    message(colours.title)   // Will message out "colours"
+    message(colours.str[1])  // Will message out "BLACK"
     message(colours.RED.idx) // message(2)
 
     {{ EXAMPLE 2 }}
