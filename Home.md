@@ -584,7 +584,7 @@ end on
 
 ## Constant Blocks
 
-You can declare a set of integer constants in a block. This is similar to enums in C/C++, in a way. The value of the constants can optionally be automatic, whereby the first one has a value of 0 and each one declared afterwards is incremented. An integer array with the name of the constant block is also generated, though as usual if you do not use it, the compiler will remove it when [Optimize Compiled Code](#optimize-compiled-code) compiler option is enabled.
+You can declare a set of integer constants in a block. This is similar to enums in C/C++, in a way. The value of the constants can optionally be automatic, whereby the first one has a value of 0 and each one declared afterwards is incremented. Several additional arrays and variables are also generated: an integer array containing the values of constants under the name of the constant block; a string variable containing the title of the constant block when appending `.title` to the name of the constant block; integer index of the constant itself when appending `.idx` to the name of the constant, and a string array containing the names of all constants when appending `.str[]` to the name of the constant block. As usual, if you do not use these additionally generated variables and arrays, the compiler will remove them when [Optimize Compiled Code](#optimize-compiled-code) compiler option is enabled.
 
 <table><tr><th>SublimeKSP</th></tr>
 <tr><td>
@@ -604,6 +604,9 @@ on init
     message(colours.SIZE)    // How many elements are in colours.
     message(colours.BLACK)   // message(0)
     message(colours[0])      // message(16777215)
+    message(colours.title)   // message("colours")
+    message(colours.str[1])  // message("BLACK")
+    message(colours.RED.idx) // message(2)
 
     {{ EXAMPLE 2 }}
 
