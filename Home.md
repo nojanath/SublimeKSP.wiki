@@ -403,7 +403,7 @@ make_instr_persistent($selected_tab)
 
 ## Single-quoted Strings
 
-This is a fairly self-explanatory syntax extension. You can now specify a string by using single quotes (`''`) instead of double quotes (`""`). Note that you need to escape _both_ single and double quote characters, if you want to use them in a single-quoted string!
+This is a fairly self-explanatory syntax extension. You can now specify a string by using single quotes (`''`) instead of double quotes (`""`). Note that you need to escape _both_ single and double quote characters if you want to use them in a single-quoted string!
 
 <table><tr><th>&nbsp;<img width="225px">SublimeKSP<img width="225px">&nbsp;</th></tr>
 <tr><td>
@@ -923,7 +923,7 @@ Note how `x` and `y` are both passed in and out of the stack `%p`, whereas `z` i
 
 ## Function Overriding
 
-This syntax extension allows _any_ function type (built-in KSP functions, native callable user functions, inlined functions, taskfuncs) can be overridden by using the `override` keyword. If you have two or more functions with the same name, the function with the `override` keyword will take priority. This keyword goes at the end of the function declaration line.
+This syntax extension allows _any_ function type (built-in KSP functions, native callable user functions, inlined functions, taskfuncs) to be overridden by using the `override` keyword. If you have two or more functions with the same name, the function with the `override` keyword will take priority. This keyword goes at the end of the function declaration line.
 
 <table><tr><th>&nbsp;<img width="175px">SublimeKSP<img width="175px">&nbsp;</th></tr>
 <tr><td>
