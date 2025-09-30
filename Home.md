@@ -81,7 +81,7 @@ It is possible to control how the compiler operates by using pragma directives. 
 
 | `<name>`                | `<value>`           |
 | ----------------------- | ------------------- |
-| `save_compiled_source`  | `"<file-path>"`     |
+| `save_compiled_source`  | `<file-path>`       |
 | `preserve_names`        | `<variable-name>`   |
 | `compile_with`          | `<compiler-option>` |
 | `compile_without`       | `<compiler-option>` |
