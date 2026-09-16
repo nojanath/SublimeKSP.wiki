@@ -1492,7 +1492,7 @@ iterate_macro(sliderCallbacks) := 0 to NUM_LAYERS * NUM_CONTROLS - 1
 
 ## Lists
 
-Lists are a simple construct that allow you to append values to the end without having to specify the element index. Once declared, use the `list_add()` command to add values. They can only be used in the `on init` callback, however not within any loops or `if` statements. There is a constant for the size generated: `listName.SIZE`.
+Lists are a simple construct that allow you to append values to the end without having to specify the element index. Once declared, use the `list_add()` command to add values. They can only be used in the `on init` callback, and `list_add()` cannot be used inside `for` or `while` loops, since the size of the list is determined at compile time. Using `list_add()` inside an `if` statement is fine, though - the element will only be assigned if the condition is true. There is a constant for the size generated: `listName.SIZE`.
 
 <table><tr><th>&nbsp;<img width="175px">SublimeKSP<img width="100px">&nbsp;</th></tr>
 <tr><td>
