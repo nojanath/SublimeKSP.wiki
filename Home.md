@@ -1015,11 +1015,12 @@ In some cases, readability can be enhanced by specifying the indices at separate
 
 ## Macros
 
-Macros are in many ways similar to functions. However, while functions will interpret the code inside the function body, e.g. to support declaration of local variables, macros are used to simply perform text substitutions. Macros are executed at the beginning of the compilation process. The differences between functions and macros are:
+Macros are in many ways similar to functions. However, while functions will interpret the code inside the function body, e.g. to support declaration of local variables, macros are used to simply perform text substitutions. Macros are executed at the beginning of the compilation process. Some important things to note about macros:
 
-- A macro may not invoke other macros.
-- Macro arguments can be used more freely, e.g. in `declare` statements and as part of variable names (however, not inside strings).
-- A macro definition may contain top-level constructs like callbacks and function definitions, in which case the macro **must** be invoked at the top level (outside of callbacks/functions).
+- A macro invocation must be a statement on its own line. Macros cannot be used as part of an expression, e.g. `message(my_macro(1))` will not work.
+- A macro can invoke other macros, which can in turn invoke further macros, up to 40 levels deep. Nesting macros any deeper than that is treated as a macro invoking itself recursively, which will result in a compilation error.
+- Macro arguments can be used more freely than function arguments, e.g. in `declare` statements, as part of variable names, and inside strings.
+- A macro definition may contain top-level constructs like callbacks and function definitions, in which case the macro **must** be invoked at the top level (outside of callbacks/functions). The only exception are `ui_control` callbacks, which can also be invoked from within other callbacks - they will be moved to the top level automatically.
 
 <table><tr><th>&nbsp;<img width="135px">SublimeKSP<img width="135px">&nbsp;</th><th>&nbsp;<img width="125px">KSP<img width="125px">&nbsp;</th></tr>
 <tr><td valign="top">
@@ -1091,21 +1092,21 @@ Macros can also be overloaded. This means that two or more macros that have the 
 
 ```
 macro mul(#a#, #b#)
-    #a# * #b#
+    message(#a# * #b#)
 end macro
 
 macro mul(#a#, #b#, #c#)
-    #a# * #b# * #c#
+    message(#a# * #b# * #c#)
 end macro
 
 macro mul(#a#, #b#, #c#, #d#)
-    #a# * #b# * #c# * #d#
+    message(#a# * #b# * #c# * #d#)
 end macro
 
 on init
-    message(mul(2, 3))
-    message(mul(4, 5, 6))
-    message(mul(7, 8, 9, 10))
+    mul(2, 3)
+    mul(4, 5, 6)
+    mul(7, 8, 9, 10)
 end on
 ```
 
@@ -1113,9 +1114,9 @@ end on
 
 ```
 on init
-    message(6)
-    message(120)
-    message(5040)
+    message(2 * 3)
+    message(4 * 5 * 6)
+    message(7 * 8 * 9 * 10)
 end on
 ```
 
