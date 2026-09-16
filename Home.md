@@ -38,7 +38,7 @@ It can be useful to be able to split up a script into separate files. The extend
 <tr><td valign="top">
 
 ```
-import "MyFunctions.txt"
+import "MyFunctions.ksp"
 ```
 
 </td></tr></table>
@@ -111,9 +111,7 @@ It is possible to control how the compiler operates by using pragma directives. 
 
 You can now use `//` to start a comment. Unlike the default `{}` comments, these comments always finish at the end of the line they were placed. `{}` comments still work as they used to. Sublime Text's line and block comment keyboard bindings will use the appropriate comment type, as well.
 
-Note that you should **not** use `//` comments within inlined array initializers, since this is not supported by the transpiler! In this case, always use the standard{} comments.
-
-There is also a new variant for block comment, `/* */`, like in C/C++, and for all vintage Pascal afficionados out there, you can also use `(* *)` style block comment, as well!
+There is also a new variant for block comment, `/* */`, like in C/C++, and for all vintage Pascal aficionados out there, you can also use `(* *)` style block comment, as well!
 
 
 ## User-Defined Code Sections
@@ -174,15 +172,15 @@ end select
 <td valign="top">
 
 ```
-while (x <= 10)
+while ($x <= 10)
     { ... }
 end while
 
-if (x = 1)
+if ($x = 1)
     { ... }
 end if
 
-select (x)
+select ($x)
     { ... }
 end select
 ```
@@ -302,7 +300,7 @@ select ($x)
         { ... }
     case 1
         { ... }
-    case 080000000h to 07FFFFFFh
+    case 080000000h to 07FFFFFFFh
         { ... }
 end select
 ```
@@ -328,9 +326,11 @@ name := 'sustains'
 </td><td>
 
 ```
-declare $x := $a + $b + $c
+declare $x
+$x := $a + $b + $c
 declare %list[4]
 declare ?floats[2] := (-1.0, 1.0)
+declare const $floats__SIZE := 2
 declare @name
 @name := "sustains"
 ```
@@ -437,7 +437,7 @@ end on
 on init
     declare $a
     $a := random(0,100)
-    message("Hello World! The value of variable a is " & $a & "!")
+    message("The value of variable a is " & $a & "!")
     message("Number I'm thinking of right now is " & random(-100,100) & " :)")
 end on
 ```
@@ -464,7 +464,7 @@ end on
 
 ```
 on init
-    declare $i
+    declare $string_it
 
     declare !textArray[2]
     !textArray[0] := "string 1"
@@ -472,10 +472,10 @@ on init
 
     declare !textArray2[15]
 
-    $i := 0
-    while ($i < num_elements(!textArray2))
-        !textArray2[$i] := "initial text"
-        inc($i)
+    $string_it := 0
+    while ($string_it < 15)
+        !textArray2[$string_it] := "initial text"
+        inc($string_it)
     end while
 
     declare !textArray3[6]
@@ -542,7 +542,7 @@ end on
 
 With standard KSP there is no good way to organize variables, so there tends to be a huge list of variable declarations in the `on init` callback, which makes it hard to know what is used where. With the extended syntax you can now declare variables which belong to the same category in a family, and then refer to them by using `family.variable` construct. This will make variable names somewhat longer, but makes it easier to quickly grasp what a variable is used for. In the compiled script, dots are replaced by two underscores.
 
-Note that after the declaration of a variable inside a family you **always** have to use the fully qualified name to refer to it. For example, in the declaration of `keys` array below, one has to use `keyswitch.N` instead of just `N`. It is also possible to nest families
+Note that after the declaration of a variable inside a family you **always** have to use the fully qualified name to refer to it. For example, in the declaration of `keys` array below, one has to use `keyswitch.N` instead of just `N`. It is also possible to nest families.
 
 <table><tr><th>&nbsp;<img width="150px">SublimeKSP<img width="150px">&nbsp;</th><th>&nbsp;<img width="150px">KSP<img width="150px">&nbsp;</th></tr>
 <tr><td valign="top">
@@ -631,7 +631,7 @@ end on
 
 In addition to the natively supported user functions that standard KSP supports (we will refer to them as "native functions"), the extended syntax adds support for inlined functions. User-defined functions in standard KSP do not support arguments nor return values, and certain built-in functions like `allow_group()` cannot be used within them. Kontakt also has some restrictions on the order in which functions are declared, but SublimeKSP compiler will automatically reorder the function definitions in the compiled code.
 
-Inlined functions are declared similarily to native functions. However, you can optionally add arguments and a return value. These functions are invoked using essentially the same syntax as for native functions, but without the `call` keyword. If the function has a return value, you can invoke it in any expression, albeit with one limitation: if the body of the function definition consists of more than one line, then that function can only be invoked as the single thing on the right hand side of an assignment, e.g. `y := myfunc(4, x)`. A function with return value and no arguments needs to be invoked like this: `y := myfunc()`. The empty parentheses are needed for syntax colorion, in order to distinguish the function call from an ordinary variable reference.
+Inlined functions are declared similarly to native functions. However, you can optionally add arguments and a return value. These functions are invoked using essentially the same syntax as for native functions, but without the `call` keyword. If the function has a return value, you can invoke it in any expression, albeit with one limitation: if the body of the function definition consists of more than one line, then that function can only be invoked as the single thing on the right hand side of an assignment, e.g. `y := myfunc(4, x)`. A function with return value and no arguments needs to be invoked like this: `y := myfunc()`. The empty parentheses are needed for syntax coloring, in order to distinguish the function call from an ordinary variable reference.
 
 Note that the very same function definition can be inlined in one place and called as if it were a native function in another place. By deciding whether to use the `call` keyword or not, you decide whether the function should be inlined or outright called. Of course, if the function uses the extended functionality like arguments and return value, and you attempt to call it as if it were a native function, you will get a compilation error.
 
@@ -727,7 +727,7 @@ end on
 
 </td></tr></table>
 
-Return value behaves just as if you had passed an extra argument and assigned a value to it inside the function. The name `result` below carries no special meaning - you can use any name you choose. The `max()` function consists of multiple lines and can only be used on the right hand side of an assignment: `z := max(x, y)`, whereas the ˙square()˙ function (which is a single line) can be used anywhere, for example in an arithmetic expression passed as an argument to a built-in KSP function.
+Return value behaves just as if you had passed an extra argument and assigned a value to it inside the function. The name `result` below carries no special meaning - you can use any name you choose. The `max()` function consists of multiple lines and can only be used on the right hand side of an assignment: `z := max(x, y)`, whereas the `square()` function (which is a single line) can be used anywhere, for example in an arithmetic expression passed as an argument to a built-in KSP function.
 
 <table><tr><th>&nbsp;<img width="100px">SublimeKSP<img width="100px">&nbsp;</th><th>&nbsp;<img width="100px">KSP<img width="100px">&nbsp;</th></tr>
 <tr><td valign="top">
@@ -769,7 +769,7 @@ on init
         $z := $y
     end if
 
-    message(1 + $y * $y)
+    message(1 + ($y * $y))
 end on
 ```
 
@@ -955,7 +955,7 @@ Properties can be considered as sort of "pseudo-variables". When you use the nam
 on init
     property volume
         function get() -> result
-            result := get_engine_par(ENGINE_PAR_VOLUME, 1, -1, -1)
+            result := get_engine_par(ENGINE_PAR_VOLUME, -1, -1, -1)
         end function
 
         function set(value)
@@ -1156,7 +1156,7 @@ end on
 on init
     message(20)
     message((1 + 2) * (3 + 4))
-    declare ui_menu soundMenu
+    declare ui_menu $soundMenu
 end on
 ```
 
@@ -1216,7 +1216,7 @@ There is also `iterate_post_macro()`, which is a variant of `iterate_macro()` ex
 <tr><td>
 
 ```
-iterate_post_macro(declare ui_button #n#) := #start# to #end#
+iterate_post_macro(declare ui_button B#n#) := #start# to #end#
 ```
 
 </td></tr></table>
@@ -1353,7 +1353,7 @@ on init
     START_INC(N, 0, 1)
     CreateMenuItem(LFO, "LFO")
     CreateMenuItem(ENV, "Envelope")
-    CreateMenuItem(CC , "CC Num")
+    CreateMenuItem(SEQ, "Sequencer")
     END_INC
 
     declare ui_menu Mod
@@ -1388,9 +1388,13 @@ on init
 
     declare $i
     declare !menuItems[3]
+    declare const $menuItems__SIZE := 3
+    declare const $LFO := 0
     !menuItems[0] := "LFO"
+    declare const $ENV := 1
     !menuItems[1] := "Envelope"
-    !menuItems[2] := "CC Num"
+    declare const $SEQ := 2
+    !menuItems[2] := "Sequencer"
 
     declare ui_menu $Mod
 
@@ -1427,7 +1431,7 @@ end on
 
 ## UI Arrays
 
-UI arrays are simply duplicates of the declared UI widget, which can be accessed through an array. Use square brackets to declare the number of elements. Native KSP constants cannot be used here, only [defines](#define-macros) or literal numerical values are valid. For `ui_table` and `ui_xy` widgets, the first square bracket is for the number of elements in the UI array, the second is for the array size of the widget. The UI ID of each widget can be accessed with `arrayName[<idx>]`, or if you need the actual raw widget name, it's `arrayName<idx>`. UI arrays can also be [multidimensional](#multidimensional-arrays). In this case, to access the raw variable names or the single dimension version, you must prefix the name with an underscore. Note that there are no `.SIZE` constants generated for a multidimensional UI array. UI callbacks for a UI array can all be easily generated with a macro (see [Iterate Macros](#iterate-macros) section).
+UI arrays are simply duplicates of the declared UI widget, which can be accessed through an array. Use square brackets to declare the number of elements. Native KSP constants cannot be used here, only [defines](#define-macros) or literal numerical values are valid. For `ui_table` and `ui_xy` widgets, the first square bracket is for the number of elements in the UI array, the second is for the array size of the widget. The UI ID of each widget can be accessed with `arrayName[<idx>]`, or if you need the actual raw widget name, it's `arrayName<idx>`. UI arrays can also be [multidimensional](#multidimensional-arrays). In this case, to access the raw variable names or the single dimension version, you must prefix the name with an underscore. Just like with regular multidimensional arrays, a size constant is generated for each dimension of a multidimensional UI array: `<array-name>.SIZE_D1`, `<array-name>.SIZE_D2`, etc. UI callbacks for a UI array can all be easily generated with a macro (see [Iterate Macros](#iterate-macros) section).
 
 <table><tr><th>SublimeKSP</th></tr>
 <tr><td>
@@ -1468,7 +1472,7 @@ end on
 
 function hideAllSliders()
     // Example of how you might want to use the single dimension variant to affect all sliders at once
-    for i := 0 to num_elements(_sliders)
+    for i := 0 to num_elements(_sliders) - 1
         _sliders[i] -> hide := HIDE_WHOLE_CONTROL
     end for
 end function
@@ -1553,7 +1557,6 @@ on init
     message(engineParams.SIZE)
     message(engineParams[1, 1]) // Equal to ENGINE_PAR_RV_DAMPING.
 
-    activate_logger("C:/LogFile.nka")
     PrintAllEngineParams()
 end on
 
@@ -1563,7 +1566,7 @@ function PrintAllEngineParams()
 
     for i := 0 to engineParams.SIZE - 1
         for j := 0 to engineParams.sizes[i] - 1
-            print(engineParams[i, j])
+            message(engineParams[i, j])
         end for
     end for
 end function
@@ -1585,7 +1588,7 @@ on init
         ENGINE_PAR_DL_DAMPING, ENGINE_PAR_DL_TIME, ENGINE_PAR_DL_PAN, ENGINE_PAR_DL_FEEDBACK
         ENGINE_PAR_SEND_EFFECT_OUTPUT_GAIN
     end list
-on init
+end on
 ```
 
 </td></tr></table>
@@ -1654,7 +1657,7 @@ end on
 </td></tr></table>
 
 Limitations:
-- You cannot initialize a struct member with a function, e.g. `declare var := find_zone("zone")`. However these are fine: `declare num := ENGINE_PAR_VOLUME` or `declare @text := "blah"`
+- When declaring an array of structs, you cannot initialize a struct member with a function, e.g. `declare var := find_zone("zone")` (this works fine for single struct instances). However these are fine: `declare num := ENGINE_PAR_VOLUME` or `declare @text := "blah"`
 - You cannot use the struct instance name in any operations, everything must be done by accessing the members. For example, you cannot try and assign one struct instance to another, each member will have to be assigned individually. You could create functions that add all struct members if you wanted to, though.
 - You cannot make a struct persistent, but this can be done individually on the members.
 - Array struct members cannot be inline initialized with a list, e.g. `declare array[3] := (2, 3, 4)` is not allowed. However, arrays can be initialised to a single value: `declare array[3] := (2)`
@@ -1778,7 +1781,7 @@ There are a number of actions and options which govern various aspects of the pl
 
 Very self-explanatory. This action will compile the currently focused document in Sublime Text. After compilation, the source code will be available in the operating system's clipboard. Additionally, source code can be piped to one or more files using the `save_compiled_source` [pragma directive](#pragma). By default, this action is bound to <kbd>Cmd</kbd><kbd>K</kbd> (macOS) and <kbd>F5</kbd> on Windows/Linux.
 
-You can monitor the compilation progress in Sublime Text's status bar, or the console which you can open via View > Show Console, or by pressing <kbd>Cmd</kbd><kbd>\`</kbd> (macOS) or <kbd>Ctrl></kbd><kbd>\`</kbd> (Windows/Linux).
+You can monitor the compilation progress in Sublime Text's status bar, or the console which you can open via View > Show Console, or by pressing <kbd>Cmd</kbd><kbd>\`</kbd> (macOS) or <kbd>Ctrl</kbd><kbd>\`</kbd> (Windows/Linux).
 
 
 ## Compile All Open Scripts With Defined Output Path
@@ -1800,10 +1803,10 @@ In case the script has been compiled with [Compact Variables](#compact-variables
 
 Another self-explanatory option. Enabling this option will play a short plucky sound if the compilation was completed successfully. You can replace this sound with your own by following these steps:
 
-1. Open the command pallete in Sublime Text (<kbd>Cmd</kbd><kbd>Shift</kbd><kbd>P</kbd> on macOS or <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd> on Windows/Linux)
+1. Open the command palette in Sublime Text (<kbd>Cmd</kbd><kbd>Shift</kbd><kbd>P</kbd> on macOS or <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd> on Windows/Linux)
 2. Search for "Package Control: List Unmanaged Packages" command
 3. Type `KSP` to find "KSP (Kontakt Script Processor)" in the list
-4. Press <kbd>Enter</kbd>. This will open your operating system's file explorer focused on the folder where SublimeKSP
+4. Press <kbd>Enter</kbd>. This will open your operating system's file explorer focused on the folder where SublimeKSP is
 5. In this folder you should see a subfolder called "sounds". Open it and replace "finished.wav" with an audio file of your choice (WAV and AIFF formats should work)
 
 
