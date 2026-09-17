@@ -18,7 +18,7 @@ SublimeKSP plugin- and compiler-related actions and options are found in `Tools 
 
 Here are some quick tips to get acquainted with the basic workflow in Sublime Text:
 
-- Press <kbd>Tab</kbd> to autocomplete the current variable or function name, or insert a snippet. Press <kbd>Cmd</kbd><kbd>Space</kbd> (macOS) or <kbd>Ctrl</kbd><kbd>Space</kbd> (Windows/Linux) to show the autocomplete menu.
+- Press <kbd>Tab</kbd> to autocomplete the current variable or function name, or insert a snippet. Your own functions, taskfuncs and macros are offered as snippets as well (including the ones from imported files), so you can tab through their arguments just like with built-in functions. Press <kbd>Cmd</kbd><kbd>Space</kbd> (macOS) or <kbd>Ctrl</kbd><kbd>Space</kbd> (Windows/Linux) to show the autocomplete menu.
 
 - Press <kbd>Cmd</kbd><kbd>R</kbd> (macOS) or <kbd>Ctrl</kbd><kbd>R</kbd> (Windows/Linux) in order to show an overview of all functions, callbacks, [constant blocks](#constant-blocks), [families](#families), and [sections](#user-defined-code-sections) in the script (this is called a "symbol list" in Sublime Text). Start typing a partial name of a symbol (the list is fuzzy searched) and press <kbd>Enter</kbd> to jump to it.
 
@@ -59,6 +59,18 @@ on note
     funcs.humanization_factor := 40
     funcs.randomize_note_vel()
 end on
+```
+
+</td></tr></table>
+
+The same file can be imported several times under different namespaces. Each import gets its own copy of the variables, functions and callbacks from that file, which makes it easy to reuse a module for several similar parts of an instrument:
+
+<table><tr><th>&nbsp;<img width="125px">SublimeKSP<img width="125px">&nbsp;</th></tr>
+<tr><td valign="top">
+
+```
+import "Knob.ksp" as cutoff
+import "Knob.ksp" as resonance
 ```
 
 </td></tr></table>
@@ -686,11 +698,11 @@ end on
 
 </td></tr></table>
 
-Let's compare the raw and compiled code. All invocations of inlined functions are replaced by the body of the function upon compilation. Note how the arguments are inserted into the compiled code: any occurence of `value`, `min` and `max` in the function body is replaced by the arguments `velocity`, `1` and `127` respectively. It is possible to call another function within the body of a function, but since the body of every function has to be inlined at some point, it is not allowed for a function to directly or indirectly call itself (recursion).
+Let's compare the raw and compiled code. All invocations of inlined functions are replaced by the body of the function upon compilation. Note how the arguments are inserted into the compiled code: any occurence of `value`, `min` and `max` in the function body is replaced by the arguments `velocity`, `1` and `127` respectively. It is possible to call another function within the body of a function, but since the body of every function has to be inlined at some point, it is not allowed for a function to directly or indirectly call itself (recursion). Using a function in an argument of the same function isn't recursion, though, so something like `twice(twice(x))` works fine.
 
-If you declare a variable inside a function, it is by default considered **local** to that function. This means that the function has its own copy of the variable, so even if a variable with the same name was declared in `on init` or some other function, they won't interfere with each other. Local variables are prefixed with an underscore upon compilation (see $_tmp in the example below). If you want a variable declared inside a function to be accessible outside of it, you can either declare it using `global` keyword, e.g. `declare global x`, or make sure the function name starts with `on_init` - all variables declared inside that function will implicitly be considered global!
+If you declare a variable inside a function or a callback, it is by default considered **local** to it. This means that the function or callback has its own copy of the variable, so even if a variable with the same name was declared in `on init` or some other function or callback, they won't interfere with each other. Local variables are prefixed with an underscore upon compilation (see `$_tmp` and `$_snapped` in the example below). If you want a variable declared inside a function or callback to be accessible outside of it, you can either declare it using `global` keyword, e.g. `declare global x`, or, for functions, make sure the function name starts with `on_init` - all variables declared inside that function will implicitly be considered global! UI controls are the exception: they can still only be declared in `on init`.
 
-It is also possible to be explicit and fully qualify variables declared in functions with `local` keyword, e.g. `declare local foo`. Local variables will also work in native functions.
+It is also possible to be explicit and fully qualify variables declared in functions and callbacks with `local` keyword, e.g. `declare local foo`. Local variables will also work in native functions.
 
 <table><tr><th>&nbsp;<img width="100px">SublimeKSP<img width="100px">&nbsp;</th><th>&nbsp;<img width="100px">KSP<img width="100px">&nbsp;</th></tr>
 <tr><td valign="top">
@@ -699,8 +711,14 @@ It is also possible to be explicit and fully qualify variables declared in funct
 on init
     declare x := 1
     declare y := 5
+    declare ui_knob Time (0, 1000, 1)
 
     swap(x, y)
+end on
+
+on ui_control (Time)
+    declare snapped := (Time / 10) * 10
+    set_time(snapped)
 end on
 
 function swap(a, b)
@@ -708,6 +726,11 @@ function swap(a, b)
 
     a := b
     b := tmp
+end function
+
+function set_time(value)
+    Time := value
+    set_knob_label(Time, value & " ms")
 end function
 ```
 
@@ -717,11 +740,19 @@ end function
 on init
     declare $x := 1
     declare $y := 5
+    declare ui_knob $Time (0, 1000, 1)
     declare $_tmp
 
     $_tmp := $x
     $x := $y
     $y := $_tmp
+    declare $_snapped
+end on
+
+on ui_control ($Time)
+    $_snapped := $Time / 10 * 10
+    $Time := $_snapped
+    set_knob_label($Time, $_snapped & " ms")
 end on
 ```
 
@@ -1412,7 +1443,7 @@ end on
 
 ## Multidimensional Arrays
 
-This extended syntax is used to create arrays with multiple dimensions. These can be either integers, strings or UI widgets. They will work with variable persistence shorthands. Behind the scenes, these arrays work by declaring a regular array and a [property](#properties). If you want to access the raw array, you need to prefix the name of the array with an underscore: `_array[0]`. Each array also has built-in constants for the number of elements in each dimension. They follow this pattern: `<array-name>.SIZE_D1`, `<array-name>.SIZE_D2`, etc. You can inline initialize a multidimensional array, this works in the same way as you would initialize a regular array, regardless of the number of dimensions.
+This extended syntax is used to create arrays with multiple dimensions. These can be either integers, strings or UI widgets. They will work with variable persistence shorthands. Behind the scenes, these arrays work by declaring a regular array and a [property](#properties). If you want to access the raw array, you need to prefix the name of the array with an underscore: `_array[0]`. Each array also has built-in constants for the number of elements in each dimension. They follow this pattern: `<array-name>.SIZE_D1`, `<array-name>.SIZE_D2`, etc. You can inline initialize a multidimensional array, this works in the same way as you would initialize a regular array, regardless of the number of dimensions. Multidimensional arrays don't have to be declared in `on init`: they can also be declared in functions called from `on init` (e.g. functions whose name starts with `on_init`), and as local arrays in functions and callbacks.
 
 <table><tr><th>SublimeKSP</th></tr>
 <tr><td>
@@ -1425,6 +1456,17 @@ on init
     message(array.SIZE_D2)
     load_array(_array, 1)                       // When referencing the whole (raw) array, prefix the name with underscore
     declare !text[2, 2, 2] := ("text")          // 3D array, all elements initialised to "text"
+    on_init_grid
+end on
+
+function on_init_grid
+    declare grid[4, 4]                          // global, because the function name starts with on_init
+end function
+
+on note
+    declare hits[2, 16]                         // local to this callback
+    hits[1, EVENT_NOTE mod 16] := EVENT_VELOCITY
+    grid[0, 0] := hits.SIZE_D2
 end on
 ```
 
