@@ -643,7 +643,7 @@ end on
 
 In addition to the natively supported user functions that standard KSP supports (we will refer to them as "native functions"), the extended syntax adds support for inlined functions. User-defined functions in standard KSP do not support arguments nor return values, and certain built-in functions like `allow_group()` cannot be used within them. Kontakt also has some restrictions on the order in which functions are declared, but SublimeKSP compiler will automatically reorder the function definitions in the compiled code.
 
-Inlined functions are declared similarly to native functions. However, you can optionally add arguments and a return value. These functions are invoked using essentially the same syntax as for native functions, but without the `call` keyword. If the function has a return value, you can invoke it in any expression, albeit with one limitation: if the body of the function definition consists of more than one line, then that function can only be invoked as the single thing on the right hand side of an assignment, e.g. `y := myfunc(4, x)`. A function with return value and no arguments needs to be invoked like this: `y := myfunc()`. The empty parentheses are needed for syntax coloring, in order to distinguish the function call from an ordinary variable reference.
+Inlined functions are declared similarly to native functions. However, you can optionally add arguments and a return value. These functions are invoked using essentially the same syntax as for native functions, but without the `call` keyword. If the function has a return value, you can invoke it in any expression, e.g. `y := myfunc(4, x) + 1` or `if myfunc(4, x) > 2`. A function whose body consists of a single `result := <expression>` line is inlined directly into the expression, while a function with a longer body is inlined in front of the statement that uses it, and its result is stored in a temporary variable (see [Multi-line functions in expressions](#multi-line-functions-in-expressions)). A function with return value and no arguments needs to be invoked like this: `y := myfunc()`. The empty parentheses are needed for syntax coloring, in order to distinguish the function call from an ordinary variable reference.
 
 Note that the very same function definition can be inlined in one place and called as if it were a native function in another place. By deciding whether to use the `call` keyword or not, you decide whether the function should be inlined or outright called. Of course, if the function uses the extended functionality like arguments and return value, and you attempt to call it as if it were a native function, you will get a compilation error.
 
@@ -758,7 +758,7 @@ end on
 
 </td></tr></table>
 
-Return value behaves just as if you had passed an extra argument and assigned a value to it inside the function. The name `result` below carries no special meaning - you can use any name you choose. The `max()` function consists of multiple lines and can only be used on the right hand side of an assignment: `z := max(x, y)`, whereas the `square()` function (which is a single line) can be used anywhere, for example in an arithmetic expression passed as an argument to a built-in KSP function.
+Return value behaves just as if you had passed an extra argument and assigned a value to it inside the function. The name `result` below carries no special meaning - you can use any name you choose. The `max()` function consists of multiple lines, so when it is invoked as the single thing on the right hand side of an assignment (`z := max(x, y)`), its body is inlined with `z` taking the place of the result variable. The `square()` function (which is a single line) is inlined into the expression itself, for example in an arithmetic expression passed as an argument to a built-in KSP function.
 
 <table><tr><th>&nbsp;<img width="100px">SublimeKSP<img width="100px">&nbsp;</th><th>&nbsp;<img width="100px">KSP<img width="100px">&nbsp;</th></tr>
 <tr><td valign="top">
@@ -811,6 +811,98 @@ NOTES:
 - In case several functions declare global variables - and they are used in specific places in the callbacks or other functions - it is good to be aware of the order in which these variables end up in the `on init` callback (to make sure variables are declared before they are used for the first time):
   - For functions which are invoked directly or indirectly from the `on init` callback, local and global variables end up declared at the point where the function was invoked from the first time (any later invocations have no effect as far as variable declarations are concerned) in the order in which the functions were invoked.
   - For functions which are invoked from callbacks other than `on init` (and only those), declarations of global variables are placed at the top, and local variables at the bottom of the init callback, in the order in which the corresponding functions were _declared_.
+
+### Multi-line functions in expressions
+
+A function whose body is longer than a single `result := <expression>` line cannot become part of a KSP expression, so the compiler inlines its body in front of the statement that uses it and stores the result in a temporary variable. The name of that variable is built from the function name and the name of its return value, e.g. `$_shaped_result`, and its declaration is added to the `on init` callback automatically. Its type follows the values assigned to the result, so functions returning reals or strings get real or string temporary variables.
+
+The right operand of `and` and `or` is only meant to be evaluated when it is needed, so the compiler makes sure that a multi-line function used there is only executed then: its statements are inlined into an `if` statement testing the left operand, and the result of the whole operation is stored in a temporary variable, named `$_and_result` or `$_or_result`. In the example below, `shaped()` is only executed when `within()` returned 1. The `force_play = 1` operand contains no function call, so it stays in the compiled condition as it was written.
+
+<table><tr><th>&nbsp;<img width="100px">SublimeKSP<img width="100px">&nbsp;</th><th>&nbsp;<img width="100px">KSP<img width="100px">&nbsp;</th></tr>
+<tr><td valign="top">
+
+```
+on init
+    declare vel
+    declare force_play
+end on
+
+on note
+    vel := EVENT_VELOCITY
+
+    if within(vel, 40, 100) = 1 and shaped(vel) > 64 or force_play = 1
+        play_note(EVENT_NOTE, vel, 0, 0)
+    end if
+end on
+
+function within(value, min, max) -> result
+    result := 0
+
+    if value >= min and value <= max
+        result := 1
+    end if
+end function
+
+function shaped(value) -> result
+    result := value * value / 127
+
+    if result > 127
+        result := 127
+    end if
+end function
+```
+
+</td><td valign="top">
+
+```
+on init
+    declare $vel
+    declare $force_play
+    declare $_within_result
+    declare $_shaped_result
+    declare $_and_result
+end on
+
+on note
+    $vel := $EVENT_VELOCITY
+
+    $_within_result := 0
+
+    if ($vel >= 40 and ($vel <= 100))
+        $_within_result := 1
+    end if
+
+    $_and_result := 0
+
+    if ($_within_result = 1)
+        $_shaped_result := $vel * $vel / 127
+
+        if ($_shaped_result > 127)
+            $_shaped_result := 127
+        end if
+
+        if ($_shaped_result > 64)
+            $_and_result := 1
+        end if
+    end if
+
+    if ($_and_result = 1 or ($force_play = 1))
+        play_note($EVENT_NOTE, $vel, 0, 0)
+    end if
+end on
+```
+
+</td></tr></table>
+
+The same happens in other places where an expression is used:
+- In the condition of a `while` loop, the inlined statements are placed in front of the loop and repeated at the end of its body, so that the condition is evaluated again on each pass.
+- In the condition of an `else if`, they are placed inside the `else` part, so that they are only executed when the previous condition was false.
+- In the expression of a `select` statement, in the subscripts of an array, and in the arguments of a built-in function, they are placed in front of the statement.
+
+NOTES:
+- Multi-line functions used in a statement are executed in front of it, in the order in which they appear, while the rest of the statement (single-line functions included) is evaluated afterwards.
+- Arguments are passed by name, just as in any other inlined function call, so a function call passed as an argument is inlined wherever the parameter is used in the function body, and is executed as many times as the parameter is used.
+- Multi-line functions still cannot be used where a constant value is required, such as in `declare const` or in the `case` values of a `select` statement.
 
 ## Task Functions
 
