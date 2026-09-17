@@ -806,7 +806,8 @@ end on
 
 </td></tr></table>
 
-NOTES:
+#### NOTES
+
 - Local variables which end up not being used in a particular script are stripped from the compiled code. This makes it possible to build function libraries where unused functions don't clutter users' scripts with unnecessary variable declarations.
 - In case several functions declare global variables - and they are used in specific places in the callbacks or other functions - it is good to be aware of the order in which these variables end up in the `on init` callback (to make sure variables are declared before they are used for the first time):
   - For functions which are invoked directly or indirectly from the `on init` callback, local and global variables end up declared at the point where the function was invoked from the first time (any later invocations have no effect as far as variable declarations are concerned) in the order in which the functions were invoked.
@@ -899,7 +900,8 @@ The same happens in other places where an expression is used:
 - In the condition of an `else if`, they are placed inside the `else` part, so that they are only executed when the previous condition was false.
 - In the expression of a `select` statement, in the subscripts of an array, and in the arguments of a built-in function, they are placed in front of the statement.
 
-NOTES:
+#### NOTES
+
 - Multi-line functions used in a statement are executed in front of it, in the order in which they appear, while the rest of the statement (single-line functions included) is evaluated afterwards.
 - Arguments are passed by name, just as in any other inlined function call, so a function call passed as an argument is inlined wherever the parameter is used in the function body, and is executed as many times as the parameter is used.
 - Multi-line functions still cannot be used where a constant value is required, such as in `declare const` or in the `case` values of a `select` statement.
@@ -1734,7 +1736,8 @@ Structs are a data structure for variables. They are used to group together a se
 
 First, a struct is declared by using a block that starts with `struct <name>` and ends with `end struct`. It doesn't have to be declared inside `on init` callback. Inside this block, you can only put variable declarations - and nothing else. Once this struct is created, instances of it can be declared in your script like so: `declare &<name> <instanceName>`, where `<name>` is the name of the struct block, and `<instanceName>` is the name of the specific instance you want to create. The `&` symbol is required for the compiler to know that it's dealing with a data structure. Structs can also be declared as arrays or multidimensional arrays: `declare &<name> <instanceName>[20]`. Structs can also have other structs as members - simply declare another struct inside the struct block. Members of the struct are accessed with operator `.`, similar to families.
 
-Notes:
+#### NOTES
+
 - Arrays or multidimensional arrays of structs will have `.SIZE` constants generated.
 - As explained in the [Multidimensional Arrays](#multidimensional-arrays) and [UI Arrays](#ui-arrays) sections, the raw single dimension version of an array can 
 be accessed by prefixing the name with an underscore. For arrays of structs, the underscore of any members that are multidimensional will have the underscore at the _beginning_ of the whole name, not just that dot-separated section.
