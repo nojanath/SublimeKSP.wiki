@@ -322,7 +322,11 @@ end select
 
 ## Variable Prefixes Are (Mostly) Optional
 
-In standard KSP, it is mandatory to prefix variables with one of the following characters: `$`, `%`, `~`, `?`, `@`, `!` in order to specify their type. With the extended syntax, this is not necessary for integer types (`$`, `%`). For real (`~`, `?`) and string array (`!`) types, prefix is mandatory only on the declaration line, and only if inline initializers are not specified. For string type (`@`), the prefix is mandatory, even if inline initializer exists. Prefixes can be omitted completely once the variables have been declared (see the last line in the example below).
+In standard KSP, it is mandatory to prefix variables with one of the following characters: `$`, `%`, `~`, `?`, `@`, `!` in order to specify their type. With the extended syntax, this is not necessary for integer types (`$`, `%`). For real (`~`, `?`), string (`@`) and string array (`!`) types, prefix is mandatory only on the declaration line, and only if inline initializers are not specified. Prefixes can be omitted completely once the variables have been declared (see the last line in the example below).
+
+For scalar strings and reals, the type is worked out from the top level of the initializer only: `&` is always concatenation and therefore always produces a string, while a real literal or a `~` reference means the value is real. Anything nested inside a function call or a subscript is ignored, so `declare x := lookup("pre_" & $i)` is still an integer. The prefix is still needed whenever the type cannot be told from the value alone.
+
+Note that KSP has no string constants: a constant is always initialized on its declaration line, and strings cannot be, so `declare const @foo := "FOO"` is reported as an error.
 
 <table><tr><th>&nbsp;<img width="125px">SublimeKSP<img width="125px">&nbsp;</th><th>&nbsp;<img width="125px">KSP<img width="125px">&nbsp;</th></tr>
 <tr><td valign="top">
@@ -331,8 +335,10 @@ In standard KSP, it is mandatory to prefix variables with one of the following c
 declare x := a + b + c
 declare list[4]
 declare floats[] := (-1.0, 1.0)
-declare @name
-name := 'sustains'
+declare name := 'sustains'
+declare ratio := 1.5
+declare @label
+label := name
 ```
 
 </td><td>
@@ -345,6 +351,9 @@ declare ?floats[2] := (-1.0, 1.0)
 declare const $floats__SIZE := 2
 declare @name
 @name := "sustains"
+declare ~ratio := 1.5
+declare @label
+@label := @name
 ```
 
 </td></tr></table>
